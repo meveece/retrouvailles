@@ -298,7 +298,7 @@
             : `「${partnerName()}」没再追问`;
         refresh();
         if (angry) getAngry('ignore');
-        else setTimeout(() => taSay(cardLine() || '那我等你说。'), 900);
+        else setTimeout(() => taSay(cardLine()), 900);
     }
 
     document.addEventListener('click', (e) => {

@@ -696,7 +696,7 @@ const saveData = async () => {
     /* 外观同步到共享层，别的梦角下次进来也是这一套 */
     try { persistSharedUi(); } catch (e) { }
 
-    const promises = [
+    let promises = [
         { key: 'chatSettings',           val: () => localforage.setItem(getStorageKey('chatSettings'), settings) },
         { key: 'customReplies',          val: () => localforage.setItem(getStorageKey('customReplies'), customReplies) },
         { key: 'customReplyGroups',      val: () => localforage.setItem(getStorageKey('customReplyGroups'), window.customReplyGroups || []) },
@@ -717,6 +717,13 @@ const saveData = async () => {
         { key: 'chatMessages',           val: () => localforage.setItem(getStorageKey('chatMessages'), messages) },
     ];
 
+    // 回复库正在编辑别的梦角：只把回复库字段写回他的库，
+    // 不要把当前会话的设置、消息、头像、背景错写进编辑对象
+    if (typeof window !== 'undefined' && window.__rlEditSid) {
+        const RL_KEYS = new Set(['customReplies','customReplyGroups','customPokeGroups','customStatusGroups','customEmojis','customPokes','customStatuses','customMottos','customIntros','customMoods','customFishing','stickerLibrary','myStickerLibrary']);
+        promises = promises.filter(p => RL_KEYS.has(p.key));
+    }
+
     const partnerAvatarSrc = (() => {
         try {
             const img = DOMElements.partner.avatar.querySelector('img');
@@ -736,15 +743,21 @@ const saveData = async () => {
 
     /* 头像只写不删：有些页面（他的手机 / 主页 / 工作视图）根本没渲染 #my-avatar，
        以前这里读不到图就 removeItem，一次保存就把头像从库里抹掉 —— 「聊着聊着头像没了」就是它 */
-    if (partnerAvatarSrc) {
-        promises.push({ key: 'partnerAvatar', val: () => localforage.setItem(getStorageKey('partnerAvatar'), partnerAvatarSrc) });
+    const _rlEditing = !!(typeof window !== 'undefined' && window.__rlEditSid);
+    if (!_rlEditing) {
+        if (partnerAvatarSrc) {
+            promises.push({ key: 'partnerAvatar', val: () => localforage.setItem(getStorageKey('partnerAvatar'), partnerAvatarSrc) });
+        } else {
+            promises.push({ key: 'partnerAvatar', val: () => Promise.resolve() });
+        }
+
+        if (myAvatarSrc) {
+            promises.push({ key: 'myAvatar', val: () => localforage.setItem(getStorageKey('myAvatar'), myAvatarSrc) });
+        } else {
+            promises.push({ key: 'myAvatar', val: () => Promise.resolve() });
+        }
     } else {
         promises.push({ key: 'partnerAvatar', val: () => Promise.resolve() });
-    }
-
-    if (myAvatarSrc) {
-        promises.push({ key: 'myAvatar', val: () => localforage.setItem(getStorageKey('myAvatar'), myAvatarSrc) });
-    } else {
         promises.push({ key: 'myAvatar', val: () => Promise.resolve() });
     }
 
@@ -2283,6 +2296,7 @@ if (Math.random() < (typeof window.prob === 'function' ? window.prob('chatPoke',
         };
 
 function showModal(modalElement, focusElement = null) {
+            if (!modalElement) return;
             if (modalElement._hideTimeout) {
                 clearTimeout(modalElement._hideTimeout);
                 modalElement._hideTimeout = null;
@@ -2301,6 +2315,10 @@ function showModal(modalElement, focusElement = null) {
         }
 
         function hideModal(modalElement) {
+            if (!modalElement) return;
+            if (modalElement.id === 'custom-replies-modal' && typeof window !== 'undefined' && typeof window.__rlRestoreReplyLib === 'function') {
+                window.__rlRestoreReplyLib();
+            }
             const content = modalElement.querySelector('.modal-content');
             if (content) {
                 content.style.opacity = '0';
@@ -2722,14 +2740,15 @@ function showModal(modalElement, focusElement = null) {
 
 
         function getStorageKey(baseKey) {
-            if (!SESSION_ID) {
+            const effSid = (typeof window !== 'undefined' && window.__rlEditSid) || SESSION_ID;
+            if (!effSid) {
                 console.error('[getStorageKey] SESSION_ID 尚未初始化，拒绝生成存储键:', baseKey);
                 throw new Error('SESSION_ID 未初始化，存储操作已中止');
             }
             if (SHARED_STORE_KEYS.indexOf(baseKey) >= 0) {
                 return `${APP_PREFIX}SHARED_${baseKey}`;
             }
-            return `${APP_PREFIX}${SESSION_ID}_${baseKey}`;
+            return `${APP_PREFIX}${effSid}_${baseKey}`;
         }
         async function migrateData() {
             const isMigrated = await localforage.getItem(APP_PREFIX + 'MIGRATION_V2_DONE');

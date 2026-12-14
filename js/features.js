@@ -1058,16 +1058,16 @@ function _buildDailyGreeting() {
         function seededRandom(seed) { return (Math.abs(Math.sin(seed * 9301 + 49297) * 233280) % 233280) / 233280; }
         var todaySeedForText = dailySeed;
 
-        var defaultTitles = festival ? [(festival.name + '快乐')] : [timeLabel, '今天也要开心哦', '你在我心里呀', '想你'];
-        var defaultNotes = festival ? [festival.note] : ['今天也要元气满满，我在这里陪着你 ✦', '每一天都因为有你而特别 ✦', '想到你就觉得很安心 ✦', '你是我最喜欢的人 ✦'];
+        var defaultTitles = festival ? [(festival.name + '快乐')] : [timeLabel];
+        var defaultNotes = festival ? [festival.note] : [];
 
-        var mixedTitles = (customData.titles && customData.titles.length > 0) ? [...customData.titles, ...defaultTitles] : 
+        var mixedTitles = (customData.titles && customData.titles.length > 0) ? [...customData.titles, ...defaultTitles] :
                           (customData.title ? [customData.title, ...defaultTitles] : defaultTitles);
         var mixedNotes = (customData.notes && customData.notes.length > 0) ? [...customData.notes, ...defaultNotes] :
                          (customData.note ? [customData.note, ...defaultNotes] : defaultNotes);
 
-        mainTitle = mixedTitles[Math.floor(seededRandom(todaySeedForText) * mixedTitles.length)];
-        noteText = mixedNotes[Math.floor(seededRandom(todaySeedForText + 1) * mixedNotes.length)];
+        mainTitle = mixedTitles.length ? mixedTitles[Math.floor(seededRandom(todaySeedForText) * mixedTitles.length)] : '';
+        noteText = mixedNotes.length ? mixedNotes[Math.floor(seededRandom(todaySeedForText + 1) * mixedNotes.length)] : '';
 
         function setEl(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
         function setElHTML(id, val) { var el = document.getElementById(id); if (el) el.innerHTML = val; }

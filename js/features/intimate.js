@@ -133,7 +133,7 @@
         render();
         if (ok) {
             sysMsg(`「${partnerName()}」给你开了亲密付，每月额度 ${money(st.limit)}`);
-            setTimeout(() => taSays(cardLine() || '随便刷，别太狠。'), 900);
+            setTimeout(() => taSays(cardLine()), 900);
             toast('亲密付开通了');
             try {
                 if (window.Mailbox) {
@@ -146,7 +146,7 @@
             } catch (e) { }
         } else {
             sysMsg(`「${partnerName()}」没同意开通亲密付`);
-            setTimeout(() => taSays(cardLine() || '这事以后再说。'), 900);
+            setTimeout(() => taSays(cardLine()), 900);
         }
         return ok;
     }
@@ -183,7 +183,7 @@
             save();
             render();
             sysMsg(`「${partnerName()}」把你的亲密付额度提到 ${money(st.limit)}`);
-            setTimeout(() => taSays(cardLine() || '不够用再说。'), 900);
+            setTimeout(() => taSays(cardLine()), 900);
             toast('额度提高了 ' + money(add));
             try {
                 if (window.Mailbox && window.Mailbox.pushNotice) {
@@ -197,7 +197,7 @@
             save();
             render();
             sysMsg(`「${partnerName()}」没同意提高额度`);
-            setTimeout(() => taSays(cardLine() || '先按这个额度用。'), 900);
+            setTimeout(() => taSays(cardLine()), 900);
         }
         return { ok: ok, limit: st.limit };
     }
@@ -230,7 +230,7 @@
         save();
         render();
         sysMsg(`「${partnerName()}」没打招呼，把亲密付额度提到了 ${money(st.limit)}`);
-        setTimeout(() => taSays(cardLine() || '够花就行，别省。'), 900);
+        setTimeout(() => taSays(cardLine()), 900);
         toast('他给你提了 ' + money(add));
         try {
             if (window.Mailbox && window.Mailbox.pushNotice) {

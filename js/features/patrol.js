@@ -108,10 +108,6 @@
         }
     };
 
-    const REFUSE = [
-        '不查。', '凭什么给你看。', '这是我的事。', '不查，别问了。'
-    ];
-
     /* ---------- 查岗状态：自定义（长按菜单里的三个按钮编辑） ---------- */
     function itemsKey() {
         try { return getStorageKey('patrolItems'); } catch (e) { return 'patrolItems'; }
@@ -361,19 +357,19 @@
     const TA_STATES = [
         {
             key: 'wake', sys: '醒了', cardTitle: 'TA · 醒了',
-            lines: ['醒了。', '起来了，早。', '一觉睡到自然醒。', '睁眼第一件事是看你有没有找我。']
+            lines: []
         },
         {
             key: 'lazy', sys: '不想起床', cardTitle: 'TA · 不想起床',
-            lines: ['不想起……再躺五分钟。', '被子太舒服了，人不想动。', '今天能不能不起床。', '闹钟响了三次，我还在这儿。']
+            lines: []
         },
         {
             key: 'sleepy', sys: '困了', cardTitle: 'TA · 困了',
-            lines: ['困了，先睡了。', '眼睛快睁不开了。', '我先躺了，明天找你。', '好困，先睡一步。']
+            lines: []
         },
         {
             key: 'eat', sys: '在吃饭', cardTitle: 'TA · 在吃饭',
-            lines: ['在吃饭。', '饭到了，先吃。', '正吃着，等会儿回你。', '刚坐下，一口热的。']
+            lines: []
         }
     ];
 
@@ -400,7 +396,8 @@
         }
         try { localStorage.setItem(selfStateKey(), String(Date.now())); } catch (e) { }
         const st = pick(TA_STATES);
-        const line = pick(st.lines);
+        let line = '';
+        try { line = window.pickCardLine(60, null) || ''; } catch (e) { }
         cardFromPartner({
             title: st.cardTitle,
             text: line,

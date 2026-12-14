@@ -23,13 +23,12 @@
         { key: 'novel', icon: 'fa-book-open-reader', label: '小说', action: () => openNovelRoom() },
         { key: 'game', icon: 'fa-gamepad', label: '游戏', action: () => openGameRoom() },
         { key: 'calendar', icon: 'fa-calendar-days', label: '日历', action: () => triggerLegacy('mood-function') },
-        { key: 'anniversary', icon: 'fa-heart', label: '纪念日', action: () => triggerLegacy('anniversary-function') },
         { key: 'farm', icon: 'fa-tractor', label: '农场', action: () => personGate('farm', () => openFarm()) },
         { key: 'shop', icon: 'fa-store', label: '商城', action: () => openShop() },
         { key: 'mailbox', icon: 'fa-at', label: '邮箱', action: () => openMailbox() },
         { key: 'treasure', icon: 'fa-gem', label: '宝贝', action: () => openTreasure() },
-        { key: 'fortune', icon: 'fa-star-and-crescent', label: '占卜', action: () => triggerLegacy('fortune-lenormand-function') },
         { key: 'favorites', icon: 'fa-bookmark', label: '收藏', action: () => openFavorites() },
+        { key: 'replylib', icon: 'fa-comments', label: '回复库', action: () => openReplyLibrary() },
         { key: 'ledger', icon: 'fa-wallet', label: '记账', action: () => openTool('openLedger') },
         { key: 'period', icon: 'fa-droplet', label: '经期', action: () => openTool('openPeriod') },
         { key: 'survey', icon: 'fa-clipboard-list', label: '问卷', action: () => openSurvey() },
@@ -1524,6 +1523,55 @@
         setTimeout(() => {
             if (typeof window.switchStatsTab === 'function') window.switchStatsTab('favorites');
         }, 140);
+    }
+
+    /* 回复库：先选要给哪个梦角加字卡，再进入他的回复库 */
+    function _pickReplyPeer(peers) {
+        return new Promise(function (resolve) {
+            const ov = document.createElement('div');
+            ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,16,14,.46);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;';
+            const rows = peers.map(function (m, i) {
+                const av = m.avatar
+                    ? '<img src="' + m.avatar + '" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 auto;">'
+                    : '<div style="width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;flex:0 0 auto;"><i class="fas fa-user" style="font-size:13px;opacity:.5;"></i></div>';
+                const cur = m.mine ? '<span style="font-size:10px;color:var(--accent-color);margin-left:4px;">当前</span>' : '';
+                return '<button data-i="' + i + '" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(0,0,0,.08);border-radius:14px;background:#fff;cursor:pointer;width:100%;text-align:left;font-family:inherit;">'
+                    + av + '<span style="flex:1;font-size:13px;color:#2c2622;">' + String(m.name) + cur + '</span>'
+                    + '<i class="fas fa-chevron-right" style="font-size:10px;opacity:.3;"></i></button>';
+            }).join('');
+            ov.innerHTML = '<div style="background:#fbf7f2;border-radius:20px;padding:18px;width:100%;max-width:340px;box-shadow:0 24px 70px rgba(0,0,0,.32);">'
+                + '<div style="font-size:14.5px;font-weight:700;color:#2c2622;margin-bottom:5px;">回复库</div>'
+                + '<div style="font-size:11.5px;color:#8a8078;margin-bottom:13px;line-height:1.65;">选择要给哪位梦角添加字卡，卡片会存进他自己的库。</div>'
+                + '<div style="display:flex;flex-direction:column;gap:7px;max-height:50vh;overflow-y:auto;margin-bottom:12px;">' + rows + '</div>'
+                + '<button id="cxrl-cancel" style="width:100%;padding:10px;border:1px solid rgba(0,0,0,.08);border-radius:14px;background:transparent;color:#8a8078;font-size:13px;cursor:pointer;font-family:inherit;">取消</button>'
+                + '</div>';
+            function done(v) { try { ov.remove(); } catch (e) { } resolve(v || null); }
+            ov.addEventListener('click', function (e) { if (e.target === ov) done(null); });
+            document.body.appendChild(ov);
+            ov.querySelector('#cxrl-cancel').onclick = function () { done(null); };
+            Array.prototype.forEach.call(ov.querySelectorAll('button[data-i]'), function (b) {
+                b.onclick = function () { done(peers[Number(b.dataset.i)] || null); };
+            });
+        });
+    }
+
+    async function openReplyLibrary() {
+        let peers = [];
+        try { peers = (window.CxShared && await CxShared.peers()) || []; } catch (e) { peers = []; }
+        if (!peers.length) { showNotification('还没有梦角，先建一个会话', 'warning', 2400); return; }
+        const picked = await _pickReplyPeer(peers);
+        if (!picked) return;
+        const cur = (typeof SESSION_ID !== 'undefined' && SESSION_ID) || '';
+        if (picked.id === cur) {
+            triggerLegacy('custom-replies-function');
+        } else if (typeof window.__rlOpenForSession === 'function') {
+            // 不切全站、不刷新：直接在弹窗里载入所选梦角的回复库数据
+            window.__rlOpenForSession(picked.id);
+        } else {
+            try { sessionStorage.setItem('cxEnterReplyLib', '1'); } catch (e) { }
+            if (typeof window.cxGoSession === 'function') window.cxGoSession(picked.id);
+            else { location.hash = picked.id; location.reload(); }
+        }
     }
 
     function openMoments() {

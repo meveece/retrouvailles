@@ -498,6 +498,16 @@
         try { return (window.CardPool && window.CardPool.all()) || []; } catch (e) { return []; }
     }
 
+    function cardLineText(maxLen) {
+        try {
+            if (typeof window.pickCardLine === 'function') {
+                const t = window.pickCardLine(maxLen || 30, null);
+                if (t && String(t).trim()) return String(t).trim();
+            }
+        } catch (e) { }
+        return '';
+    }
+
     function renderCards() {
         if (!screen) return;
         const box = screen.querySelector('#hp-cards');
@@ -1312,9 +1322,6 @@
         renderLock();
     }
 
-    const RESET_YES = ['行，改成你按的那串。', '换就换，反正你记不住。', '好，就用这个，别又忘了。'];
-    const RESET_NO = ['不换，这个我用惯了。', '密码就别改了。', '记不住就多按几次。'];
-
     function submitReset() {
         if (!resetMode || buf.length !== 4) return;
         const now = Date.now();
@@ -1332,9 +1339,9 @@
         renderLock();
 
         const yes = Math.random() < p('hpResetPass', RESET_AGREE);
-        const line = (yes ? RESET_YES : RESET_NO)[Math.floor(Math.random() * (yes ? RESET_YES.length : RESET_NO.length))];
+        const line = cardLineText(30);
         const box = screen.querySelector('#hp-ask-reply');
-        if (box) {
+        if (box && line) {
             box.innerHTML = `${avatarHTML(partnerAvatar(), partnerName(), 'is-ta')}<span>${esc(line)}</span>`;
             box.classList.add('is-on');
         }
@@ -1372,9 +1379,6 @@
         }
     }
 
-    const AGREE_LINES = ['行，你看吧。', '密码我写在纸上了，自己按。', '看吧，别翻我备忘录。'];
-    const REFUSE_LINES = ['手机没什么好看的。', '不给看。'];
-
     function askWatch() {
         const now = Date.now();
         if (now - Number(S.askedAt || 0) < ASK_COOLDOWN) {
@@ -1385,9 +1389,9 @@
         save();
 
         const yes = Math.random() < p('hpAskPass', 0.52);
-        const line = (yes ? AGREE_LINES : REFUSE_LINES)[Math.floor(Math.random() * (yes ? AGREE_LINES.length : REFUSE_LINES.length))];
+        const line = cardLineText(30);
         const box = screen.querySelector('#hp-ask-reply');
-        if (box) {
+        if (box && line) {
             box.innerHTML = `${avatarHTML(partnerAvatar(), partnerName(), 'is-ta')}<span>${esc(line)}</span>`;
             box.classList.add('is-on');
         }

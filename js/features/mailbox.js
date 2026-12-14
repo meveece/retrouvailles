@@ -25,19 +25,11 @@
         newReplyChance: 'mailNew'
     });
 
-    const SUBJECTS = [
-        '今天想你了', '你睡了吗', '刚看到一只很像你的猫', '周末有空吗',
-        '工资到了', '有点事想跟你说', '路过你楼下', '明天见一面吧',
-        '刚给你买了东西', '别老熬夜', '窗外的雨好大', '没什么事，就是想写信'
-    ];
+    const SUBJECTS = [];
 
-    const OPENINGS = [
-        '见字如面。', '想跟你说说话，就写了这封。', '不知道你现在在干嘛。', '刚忙完，坐下来写两句。'
-    ];
+    const OPENINGS = [];
 
-    const CLOSINGS = [
-        '不用急着回。', '看到就回我一句。', '早点睡。', '等你。'
-    ];
+    const CLOSINGS = [];
 
     let S = null;
     let screen = null;
@@ -320,12 +312,11 @@
     /* ---------- 写信 ---------- */
     function buildBody() {
         const n = 2 + Math.floor(Math.random() * 2);
-        const lines = [pick(OPENINGS)];
+        const lines = [];
         for (let i = 0; i < n; i++) {
             const line = cardLine();
             if (line) lines.push(CARD_MARK + line);
         }
-        lines.push(pick(CLOSINGS));
         return lines.join('\n');
     }
 
@@ -369,14 +360,14 @@
             fromAddr: ta.addr,
             fromBoxId: ta.id || null,
             toName: myName(),
-            subject: pick(SUBJECTS),
+            subject: '',
             body: buildBody(),
             kind: 'mail'
         });
         S.lastGen = Date.now();
         save();
         if (!silent) {
-            sysMsg(`「${m.fromName}」给你寄了一封邮件：${m.subject}`);
+            sysMsg(`「${m.fromName}」给你寄了一封邮件：${m.subject || '无题'}`);
             toast('邮箱里有新邮件');
         }
         if (screen && !screen.classList.contains('mb-hidden')) render();
@@ -600,7 +591,7 @@
                         ${m.kind === 'bill' ? '<span class="mb-tag">账单</span>' : ''}
                         <em>${fmtTime(m.time)}</em>
                     </div>
-                    <div class="mb-row-sub">${m.subject}</div>
+                    <div class="mb-row-sub">${m.subject || "无题"}</div>
                     <div class="mb-row-abs">${esc(stripMark(m.body).replace(/\n/g, ' ').slice(0, 34))}</div>
                 </button>`).join('') : '<div class="mb-empty">这个邮箱还没有邮件</div>'}`;
     }
@@ -657,7 +648,7 @@
         if (!m) { backToList(); return; }
         viewEl.innerHTML = `
             <div class="mb-detail">
-                <div class="mb-detail-sub">${m.subject}</div>
+                <div class="mb-detail-sub">${m.subject || "无题"}</div>
                 <div class="mb-detail-meta">
                     <span>${esc(fromNameOf(m))} &lt;${m.fromAddr || '—'}&gt;</span>
                     <em>${new Date(m.time).toLocaleString('zh-CN')}</em>
@@ -722,13 +713,13 @@
                 fromName: myName(),
                 fromAddr: fromMe.fromAddr,
                 toName: target.name.replace(/的邮箱$/, ''),
-                subject: 'Re: ' + m.subject,
+                subject: 'Re: ' + (m.subject || '无题'),
                 body: text,
                 kind: 'mail',
                 replyOf: m.id
             });
         }
-        sysMsg(`你给「${m.fromName}」回了邮件：${m.subject}`);
+        sysMsg(`你给「${m.fromName}」回了邮件：${m.subject || "无题"}`);
         render();
 
         if (Math.random() < (typeof window.prob === 'function' ? window.prob('mailBack', CFG.replyBackChance) : CFG.replyBackChance)) {
@@ -738,8 +729,8 @@
                 fromName: m.fromName,
                 fromAddr: m.fromAddr || '',
                 fromBoxId: (senderBoxOf(m) || {}).id || null,
-                subject: 'Re: ' + m.subject,
-                body: CARD_MARK + (cardLine() || pick(CLOSINGS)),
+                subject: 'Re: ' + (m.subject || '无题'),
+                body: CARD_MARK + cardLine(),
                 dueAt: Date.now() + delay
             });
             toast('发出去了，等他回');
@@ -802,7 +793,7 @@
                 fromBoxId: it.fromBoxId || null,
                 toName: myName(),
                 subject: it.subject || 'Re: 来信',
-                body: it.body || (CARD_MARK + pick(CLOSINGS)),
+                body: it.body || '',
                 kind: 'mail'
             });
             if (screen && !screen.classList.contains('mb-hidden')) render();
@@ -978,7 +969,7 @@
                     fromAddr: box.addr,
                     toName: myName(),
                     subject: 'Re: ' + (subj || '无题'),
-                    body: (cardLine() || pick(CLOSINGS)),
+                    body: cardLine(),
                     kind: 'mail'
                 });
                 if (screen && !screen.classList.contains('mb-hidden')) render();

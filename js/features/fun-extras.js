@@ -183,23 +183,9 @@
         }, rand(1200, 2600));
     }
 
-    /* 附言的口气跟着金额走：几百块别说“小小意思”，几万块也别“拿去喝奶茶” */
+    /* 附言不再预置系统文案：只留用户自己填的字卡，这里返回空 */
     function memoFor(isTransfer, amount) {
-        let pool;
-        if (amount >= 10000) {
-            pool = isTransfer
-                ? ['卡你拿着', '别问，收着', '够你花一阵', '想买什么买什么']
-                : ['大的来了', '收着，别问', '这次不逗你'];
-        } else if (amount >= 1000) {
-            pool = isTransfer
-                ? ['这个月的零花', '拿去买', '别省着']
-                : ['给你发个大的', '今天高兴', '多的不说了'];
-        } else if (isTransfer) {
-            pool = ['拿去喝奶茶', '这周零花钱', '看到就收了', '买你想买的'];
-        } else {
-            pool = ['点了个小红包', '抢到记得说', '今天心情好', '分你一半', '小小意思'];
-        }
-        return pool[Math.floor(Math.random() * pool.length)];
+        return '';
     }
 
     /* 他从手机相册里挑一张发过来 */
@@ -211,7 +197,7 @@
         if (!pick || !pick.src) return;
         lastPhotoSrc = pick.src;
 
-        const captions = ['', '', '刚翻到的', '这张还留着', '你猜我存了哪张', '翻相册翻到的', '这张没删'];
+        const captions = [];
         const cap = captions[Math.floor(Math.random() * captions.length)];
 
         setTimeout(() => {

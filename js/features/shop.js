@@ -20,9 +20,6 @@
         { id: 'phone', name: '手机', emoji: '📱', price: 5999, cat: '日常' }
     ];
 
-    const PAY_ASKS = ['这个能不能你付呀', '帮我买这个好不好', '我钱不够了……先借我点'];
-    const PAY_REFUSE = ['自己买。', '下次请你。', '这个太贵了。', '你先攒攒。'];
-
     const GIFT_NOTE_CHANCE = 0.7;   // 收到礼物后，他留言的概率
     const GIFT_KEEP_CHANCE = 0.3;   // 他把你送的礼物收进「宝贝」的概率
 
@@ -495,7 +492,7 @@
 
         if (pay === 'him') {
             closeSheet();
-            sysMsg(`你跟「${partnerName()}」说：${pick(PAY_ASKS)}（${cur.name} ${money(price)}）`);
+            sysMsg(`你请「${partnerName()}」帮你付「${cur.name}」的 ${money(price)}`);
             render();
             const ok = Math.random() < (typeof window.prob === 'function' ? window.prob('shopPayMe', 0.6) : 0.6) && b.ta >= price;
             if (ok) {
@@ -503,14 +500,14 @@
                     if (window.WalletFeature && window.WalletFeature.adjust) window.WalletFeature.adjust('ta', -price);
                     record('him');
                     sysMsg(`「${partnerName()}」替你付了「${cur.name}」的 ${money(price)}`);
-                    taSays(cardLine() || '买吧。');
+                    taSays(cardLine());
                     toast('他付了');
                     render();
                 }, 1600 + Math.random() * 1400);
             } else {
                 setTimeout(() => {
                     sysMsg(`「${partnerName()}」没替你付`);
-                    taSays(cardLine() || pick(PAY_REFUSE));
+                    taSays(cardLine());
                     render();
                 }, 1600 + Math.random() * 1400);
             }
@@ -809,7 +806,7 @@
         const b = bal();
         const pool = S.cart.filter(c => Number(c.price) <= b.ta);
         if (!pool.length) {
-            taSays(cardLine(40) || '这个我先记着，等我宽裕点。');
+            taSays(cardLine(40));
             return null;
         }
         const c = (Math.random() < (typeof window.prob === 'function' ? window.prob('shopNoPrice', 0.18) : 0.18))
@@ -832,7 +829,7 @@
         S.orders = S.orders.slice(0, 20);
         save();
         const note = (Math.random() < (typeof window.prob === 'function' ? window.prob('shopTaNote', 0.8) : 0.8)) ? cardLine(60) : '';
-        taGift({ name: c.name, emoji: c.emoji || '🎁', price: Number(c.price), img: c.img }, note || '购物车里那件，我买了。');
+        taGift({ name: c.name, emoji: c.emoji || '🎁', price: Number(c.price), img: c.img }, note || '');
         sysMsg(`「${partnerName()}」从你的购物车里买下了「${c.name}」，${money(c.price)}`);
         toast('他替你买了 ' + c.name);
         if (screen && !screen.classList.contains('sh-hidden')) {
@@ -912,7 +909,7 @@
         saveTaBuyMeta(m);
 
         const note = (Math.random() < TA_BUY.noteChance) ? cardLine(60) : '';
-        taGift(g, note || '看到就给你买了，别嫌贵。');
+        taGift(g, note || '');
         toast('他给你买了 ' + g.name);
         if (screen && !screen.classList.contains('sh-hidden')) render();
         return g;
@@ -965,7 +962,7 @@
         saveTaSelfMeta(m);
 
         /* 三成情况他闷着不说，买了就买了 */
-        if (Math.random() >= 0.3) taSays('我买了个' + g.name + '。');
+        if (Math.random() >= 0.3) taSays(cardLine() || '');
         toast('他自己买了 ' + g.name);
         if (screen && !screen.classList.contains('sh-hidden')) render();
         return g;

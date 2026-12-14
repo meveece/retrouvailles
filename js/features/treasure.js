@@ -387,9 +387,6 @@
     let lpFired = false;
     let delId = null;
 
-    const ASK_OK = ['行，你删吧，我不拦着。', '嗯，那个不重要，删了也行。', '好吧，听你的。', '删了也行，别的地方我还收着呢。'];
-    const ASK_NO = ['别删，那是我收着的。', '这个不行，换个删。', '留着吧，就占一点点地方。', '不许删，我还没看够。'];
-    const HURT = ['……我收着的那个，怎么没了。', '我记得它放在这儿的。', '你是不是不喜欢我收的东西了。', '那个我还没看够呢。'];
 
     function openDel(id) {
         load();
@@ -468,7 +465,7 @@
         banner('已经问他了', '等他说…', null);
         setTimeout(() => {
             const agree = Math.random() < CFG.askAgreeChance;
-            const line = pickOne(agree ? ASK_OK : ASK_NO);
+            const line = cardLine(40);
             if (agree) {
                 if (doDel(id)) {
         
@@ -488,7 +485,7 @@
         closeDel();
         if (!doDel(id)) return;
         if (Math.random() >= CFG.findOutChance) return;
-        const line = pickOne(HURT);
+        const line = cardLine(40);
         setTimeout(() => {
             banner('他发现少了一个', line, false);
             setTimeout(() => taSay(line), 900 + Math.random() * 1200);

@@ -53,9 +53,6 @@
         if (got >= Number(sp.count || 0) || sumOf(sp) >= round2(sp.total)) sp.state = 'done';
     }
 
-    const MEMOS = ['恭喜发财，大吉大利', '今天高兴，抢吧', '手气最好的请客', '随便发点，别嫌少',
-        '发工资了，见者有份', '小小一个，图个彩头', '抢到的说句话'];
-
     /* ---------- 我这边：点抢 ---------- */
     function grab(msgId) {
         const msg = findMsg(msgId);
@@ -188,7 +185,7 @@
                     count: count,
                     grabs: [],
                     state: 'pending',
-                    memo: MEMOS[Math.floor(Math.random() * MEMOS.length)]
+                    memo: ''
                 },
                 timestamp: new Date(),
                 status: 'received',
@@ -237,7 +234,7 @@
                     grabs: [],
                     state: 'pending',
                     mine: true,
-                    memo: (memo || '').trim() || '恭喜发财，大吉大利'
+                    memo: (memo || '').trim() || ''
                 },
                 timestamp: new Date(),
                 status: 'sent',
@@ -275,7 +272,7 @@
                     mine: true,
                     to: name,
                     toSid: (who && who.sid) ? String(who.sid) : '',
-                    memo: (memo || '').trim() || '给你一个人'
+                    memo: (memo || '').trim() || ''
                 },
                 timestamp: new Date(),
                 status: 'sent',

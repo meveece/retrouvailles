@@ -53,20 +53,20 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.cn">
     <link href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/vendor/fontawesome.min.css?v=1211gf">
+    <link rel="stylesheet" href="css/vendor/fontawesome.min.css?v=1215b">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-title" content="ʚ𝑳𝑶𝑽𝑬ɞ">
 
-    <script defer src="js/vendor/localforage.min.js?v=1211gf"></script>
-    <script defer src="js/big-store.js?v=1211gf"></script>
-    <script defer src="js/vendor/jszip.min.js?v=1211gf"></script>
+    <script defer src="js/vendor/localforage.min.js?v=1215b"></script>
+    <script defer src="js/big-store.js?v=1215b"></script>
+    <script defer src="js/vendor/jszip.min.js?v=1215b"></script>
 
-    <link rel="stylesheet" href="css/styles.css?v=1211gf">
-    <link rel="stylesheet" href="css/home.css?v=1211gf">
-    <link rel="stylesheet" href="css/farm.css?v=1211gf">
-    <link rel="stylesheet" href="css/profile.css?v=1211gf">
+    <link rel="stylesheet" href="css/styles.css?v=1215b">
+    <link rel="stylesheet" href="css/home.css?v=1215b">
+    <link rel="stylesheet" href="css/farm.css?v=1215b">
+    <link rel="stylesheet" href="css/profile.css?v=1215b">
 
     <style id="css-live-preview-style"></style>
 </head>
@@ -708,6 +708,50 @@
 
             <div class="modal-buttons">
                 <button class="modal-btn modal-btn-secondary" id="cancel-settings">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="advanced-modal">
+        <div class="modal-content">
+            <div class="modal-title">
+                <i class="fas fa-tools"></i><span>高级功能</span>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">
+                    <i class="fas fa-magic"></i>实用工具
+                </div>
+                <div class="settings-item-list">
+                    <div class="settings-item" id="music-player-toggle">
+                        <i class="fas fa-music"></i><span>悬浮音乐播放器</span>
+                    </div>
+                    <div class="settings-item" id="stats-function">
+                        <i class="fas fa-chart-bar"></i><span>消息统计</span>
+                    </div>
+                    <div class="settings-item" id="decision-function">
+                        <i class="fas fa-balance-scale"></i> <span>抉择</span>
+                    </div>
+                    <div class="settings-item" id="fortune-lenormand-function" style="position:relative;">
+                        <i class="fas fa-star-and-crescent"></i><span>运势 · 占卜</span>
+                    </div>
+                    <div class="settings-item" id="anniversary-function">
+                        <i class="fas fa-heart"></i><span>重要日</span>
+                    </div>
+                    <div class="settings-item" id="mood-function">
+                        <i class="fas fa-calendar-day"></i><span>心晴手账</span>
+                    </div>
+                    <div class="settings-item" id="envelope-function">
+                        <i class="fas fa-envelope"></i><span>信封投递</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-buttons" style="position:sticky;bottom:0;background:var(--secondary-bg);border-top:1px solid var(--border-color);padding:12px 0 0;z-index:10;margin-top:8px;margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px;padding-bottom:max(14px, env(safe-area-inset-bottom, 0px));">
+                <button class="modal-btn modal-btn-secondary" id="back-advanced" onclick="(function(){hideModal(document.getElementById('advanced-modal'));showModal(document.getElementById('settings-modal'))})()">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+                <button class="modal-btn modal-btn-secondary" id="close-advanced" onclick="hideModal(document.getElementById('advanced-modal'))">关闭</button>
             </div>
         </div>
     </div>
@@ -1400,6 +1444,16 @@
                     </div>
                 </div>
 
+                <div class="cs-panel" id="cs-panel-replies">
+                    <p class="cs-group-label">回复设置</p>
+                    <div class="cs-card">
+                        <div class="settings-item-list">
+                            <div class="settings-item" id="custom-replies-function" style="cursor:pointer;">
+                                <i class="fas fa-comment-dots"></i><span>自定义回复</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="cs-panel" id="cs-panel-names">
                     <p class="cs-group-label">聊天昵称</p>
                     <div class="cs-name-row">
@@ -1425,52 +1479,6 @@
         </div>
     </div>
 
-<div class="modal" id="advanced-modal">
-        <div class="modal-content">
-            <div class="modal-title">
-                <i class="fas fa-tools"></i><span>高级功能</span>
-            </div>
-
-            <div class="settings-section">
-                <div class="settings-section-title">
-                    <i class="fas fa-magic"></i>实用工具
-                </div>
-                <div class="settings-item-list">
-                    <div class="settings-item" id="custom-replies-function">
-                        <i class="fas fa-comment-dots"></i><span>自定义回复</span>
-                    </div>
-                    <div class="settings-item" id="music-player-toggle">
-                        <i class="fas fa-music"></i><span>悬浮音乐播放器</span>
-                    </div>
-                    <div class="settings-item" id="stats-function">
-                        <i class="fas fa-chart-bar"></i><span>消息统计</span>
-                    </div>
-                    <div class="settings-item" id="decision-function">
-                        <i class="fas fa-balance-scale"></i> 
-                        <span>抉择</span> 
-                    </div>
-                    <div class="settings-item" id="fortune-lenormand-function" style="position:relative;">
-                        <i class="fas fa-star-and-crescent"></i><span>运势 · 占卜</span>
-                    </div>
-                    <div class="settings-item" id="anniversary-function">
-                        <i class="fas fa-heart"></i><span>重要日</span>
-                    </div>
-                    <div class="settings-item" id="mood-function">
-                        <i class="fas fa-calendar-day"></i><span>心晴手账</span>
-                    </div>
-                    <div class="settings-item" id="envelope-function">
-                        <i class="fas fa-envelope"></i><span>信封投递</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal-buttons" style="position:sticky;bottom:0;background:var(--secondary-bg);border-top:1px solid var(--border-color);padding:12px 0 0;z-index:10;margin-top:8px;margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px;padding-bottom:max(14px, env(safe-area-inset-bottom, 0px));">
-                <button class="modal-btn modal-btn-secondary" id="back-advanced" onclick="(function(){hideModal(document.getElementById('advanced-modal'));showModal(document.getElementById('settings-modal'))})()">
-                    <i class="fas fa-arrow-left"></i> 返回
-                </button>
-                <button class="modal-btn modal-btn-secondary" id="close-advanced">关闭</button>
-            </div>
-        </div>
     </div>
 
 
@@ -1988,7 +1996,7 @@
                         此代码绝对禁止商用和盈利行为，一旦发现追究到底
                     </p>
                     <p style="text-align: center; margin-bottom: 15px;">支持二改二传，感谢使用！</p>
-                    <p style="text-align: center; font-size: 12px; opacity: 0.65; margin-bottom: 10px;">当前版本 v1211gf</p>
+                    <p style="text-align: center; font-size: 12px; opacity: 0.65; margin-bottom: 10px;">当前版本 v1215b</p>
                     <p id="cx-storage-line" style="text-align: center; font-size: 12px; opacity: 0.65; margin-bottom: 10px;">本地存储：检测中…</p>
                     <li style="text-align: center; font-size: 1.1em; color: #8A2BE2; list-style: none; margin: 5px 0;"><b>反对性别暴力</b></li>
                     <li style="text-align: center; font-size: 1.1em; color: #8A2BE2; list-style: none; margin: 5px 0;"><b>尊重不该是奢求,安全必须是底线</b></li>
@@ -2282,74 +2290,74 @@
 
 <div id="dg-editor-modal" style="display:none;"></div>
     <!-- == 核心层 == -->
-    <script defer src="js/config.js?v=1211gf"></script>
-    <script defer src="js/utils.js?v=1211gf"></script>
-    <script defer src="js/backup-engine.js?v=1211gf"></script>
-    <script defer src="js/state.js?v=1211gf"></script>
-    <script defer src="js/core.js?v=1211gf"></script>
+    <script defer src="js/config.js?v=1215b"></script>
+    <script defer src="js/utils.js?v=1215b"></script>
+    <script defer src="js/backup-engine.js?v=1215b"></script>
+    <script defer src="js/state.js?v=1215b"></script>
+    <script defer src="js/core.js?v=1215b"></script>
 
     <!-- 概率表要最先加载，后面的模块用它接管自己的概率 -->
-    <script defer src="js/features/extra-lib.js?v=1211gf"></script>
+    <script defer src="js/features/extra-lib.js?v=1215b"></script>
 
     <!-- == 功能模块 == -->
-    <script defer src="js/features/mood.js?v=1211gf"></script>
-    <script defer src="js/features/envelope.js?v=1211gf"></script>
-    <script defer src="js/features/card-use.js?v=1211gf"></script>
-    <script defer src="js/features/reply-library.js?v=1211gf"></script>
-    <script defer src="js/features/theme-editor.js?v=1211gf"></script>
-    <script defer src="js/features/group-chat.js?v=1211gf"></script>
-    <script defer src="js/features/group-roles.js?v=1211gf"></script>
-    <script defer src="js/features/call.js?v=1211gf"></script>
+    <script defer src="js/features/mood.js?v=1215b"></script>
+    <script defer src="js/features/envelope.js?v=1215b"></script>
+    <script defer src="js/features/card-use.js?v=1215b"></script>
+    <script defer src="js/features/reply-library.js?v=1215b"></script>
+    <script defer src="js/features/theme-editor.js?v=1215b"></script>
+    <script defer src="js/features/group-chat.js?v=1215b"></script>
+    <script defer src="js/features/group-roles.js?v=1215b"></script>
+    <script defer src="js/features/call.js?v=1215b"></script>
 
     <!-- == 主页 与 朋友圈 == -->
-    <script defer src="js/features/card-pool.js?v=1211gf"></script>
-    <script defer src="js/features/fun-extras.js?v=1211gf"></script>
-    <script defer src="js/features/moments.js?v=1211gf"></script>
-    <script defer src="js/features/home-tools.js?v=1211gf"></script>
-    <script defer src="js/features/home.js?v=1211gf"></script>
-    <script defer src="js/features/work-view.js?v=1211gf"></script>
-    <script defer src="js/features/time-gap.js?v=1211gf"></script>
-    <script defer src="js/features/unread-dots.js?v=1211gf"></script>
-    <script defer src="js/features/chat-list.js?v=1211gf"></script>
-    <script defer src="js/features/music-room.js?v=1211gf"></script>
-    <script defer src="js/features/novel-room.js?v=1211gf"></script>
-    <script defer src="js/features/typewriter.js?v=1211gf"></script>
-    <script defer src="js/features/game-room.js?v=1211gf"></script>
-<script defer src="js/features/game-arcade.js?v=1211gf"></script>
-    <script defer src="js/features/card-tricks.js?v=1211gf"></script>
-    <script defer src="js/features/wallet.js?v=1211gf"></script>
-    <script defer src="js/features/group-redpacket.js?v=1211gf"></script>
-    <script defer src="js/features/tease.js?v=1211gf"></script>
-    <script defer src="js/features/yellow-card.js?v=1211gf"></script>
-    <script defer src="js/features/patrol.js?v=1211gf"></script>
-    <script defer src="js/features/qa.js?v=1211gf"></script>
-    <script defer src="js/features/survey.js?v=1211gf"></script>
-    <script defer src="js/features/location-map.js?v=1211gf"></script>
-    <script defer src="js/features/leave-chat.js?v=1211gf"></script>
-    <script defer src="js/features/ta-letter.js?v=1211gf"></script>
-    <script defer src="js/features/farm.js?v=1211gf"></script>
-    <script defer src="js/features/partner-profile.js?v=1211gf"></script>
-    <script defer src="js/features/presence.js?v=1211gf"></script>
-    <script defer src="js/features/bg-alive.js?v=1211gf"></script>
-    <script defer src="js/features/voice-input.js?v=1211gf"></script>
-    <script defer src="js/features/patrol-me.js?v=1211gf"></script>
-    <script defer src="js/features/ta-card.js?v=1211gf"></script>
-    <script defer src="js/features/intimate.js?v=1211gf"></script>
-    <script defer src="js/features/shop.js?v=1211gf"></script>
-    <script defer src="js/features/mailbox.js?v=1211gf"></script>
-<script defer src="js/features/treasure.js?v=1211gf"></script>
-    <script defer src="js/features/his-phone.js?v=1211gf"></script>
-<script defer src="js/features/tools-dock.js?v=1211gf"></script>
-<script defer src="js/features/block.js?v=1211gf"></script>
-<script defer src="js/features/talk-gate.js?v=1211gf"></script>
+    <script defer src="js/features/card-pool.js?v=1215b"></script>
+    <script defer src="js/features/fun-extras.js?v=1215b"></script>
+    <script defer src="js/features/moments.js?v=1215b"></script>
+    <script defer src="js/features/home-tools.js?v=1215b"></script>
+    <script defer src="js/features/home.js?v=1215b"></script>
+    <script defer src="js/features/work-view.js?v=1215b"></script>
+    <script defer src="js/features/time-gap.js?v=1215b"></script>
+    <script defer src="js/features/unread-dots.js?v=1215b"></script>
+    <script defer src="js/features/chat-list.js?v=1215b"></script>
+    <script defer src="js/features/music-room.js?v=1215b"></script>
+    <script defer src="js/features/novel-room.js?v=1215b"></script>
+    <script defer src="js/features/typewriter.js?v=1215b"></script>
+    <script defer src="js/features/game-room.js?v=1215b"></script>
+<script defer src="js/features/game-arcade.js?v=1215b"></script>
+    <script defer src="js/features/card-tricks.js?v=1215b"></script>
+    <script defer src="js/features/wallet.js?v=1215b"></script>
+    <script defer src="js/features/group-redpacket.js?v=1215b"></script>
+    <script defer src="js/features/tease.js?v=1215b"></script>
+    <script defer src="js/features/yellow-card.js?v=1215b"></script>
+    <script defer src="js/features/patrol.js?v=1215b"></script>
+    <script defer src="js/features/qa.js?v=1215b"></script>
+    <script defer src="js/features/survey.js?v=1215b"></script>
+    <script defer src="js/features/location-map.js?v=1215b"></script>
+    <script defer src="js/features/leave-chat.js?v=1215b"></script>
+    <script defer src="js/features/ta-letter.js?v=1215b"></script>
+    <script defer src="js/features/farm.js?v=1215b"></script>
+    <script defer src="js/features/partner-profile.js?v=1215b"></script>
+    <script defer src="js/features/presence.js?v=1215b"></script>
+    <script defer src="js/features/bg-alive.js?v=1215b"></script>
+    <script defer src="js/features/voice-input.js?v=1215b"></script>
+    <script defer src="js/features/patrol-me.js?v=1215b"></script>
+    <script defer src="js/features/ta-card.js?v=1215b"></script>
+    <script defer src="js/features/intimate.js?v=1215b"></script>
+    <script defer src="js/features/shop.js?v=1215b"></script>
+    <script defer src="js/features/mailbox.js?v=1215b"></script>
+<script defer src="js/features/treasure.js?v=1215b"></script>
+    <script defer src="js/features/his-phone.js?v=1215b"></script>
+<script defer src="js/features/tools-dock.js?v=1215b"></script>
+<script defer src="js/features/block.js?v=1215b"></script>
+<script defer src="js/features/talk-gate.js?v=1215b"></script>
 
     <!-- == 合并模块 == -->
-    <script defer src="js/games.js?v=1211gf"></script> 
-    <script defer src="js/features.js?v=1211gf"></script> 
-    <script defer src="js/data.js?v=1211gf"></script>
-    <script defer src="js/onboarding.js?v=1211gf"></script> 
-    <script defer src="js/listeners.js?v=1211gf"></script>
-    <script defer src="js/app.js?v=1211gf"></script>
+    <script defer src="js/games.js?v=1215b"></script> 
+    <script defer src="js/features.js?v=1215b"></script> 
+    <script defer src="js/data.js?v=1215b"></script>
+    <script defer src="js/onboarding.js?v=1215b"></script> 
+    <script defer src="js/listeners.js?v=1215b"></script>
+    <script defer src="js/app.js?v=1215b"></script>
     <script>
         /* 存储体检：直接看这台设备上这套站还能不能写进去 */
         (function () {

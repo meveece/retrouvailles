@@ -87,6 +87,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTimeout(hideWelcomeScreen, skipSplash ? 0 : 3500);
         try { document.body.setAttribute('data-cx-ready', '1'); } catch (e) { }
 
+        /* 从主页「回复库」选人切过来的：载入后自动打开回复库 */
+        try {
+            if (sessionStorage.getItem('cxEnterReplyLib') === '1') {
+                sessionStorage.removeItem('cxEnterReplyLib');
+                setTimeout(function () {
+                    const entry = document.getElementById('custom-replies-function');
+                    if (entry && typeof entry.click === 'function') entry.click();
+                    else if (typeof renderReplyLibrary === 'function') {
+                        renderReplyLibrary();
+                        const m = document.getElementById('custom-replies-modal');
+                        if (m && typeof showModal === 'function') showModal(m);
+                    }
+                }, 150);
+            }
+        } catch (e) { }
+
         setTimeout(() => {
             Promise.allSettled([
                 safeAwait(initializeRandomUI?.()),

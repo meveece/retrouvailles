@@ -135,6 +135,7 @@
     }
 
     function taSays(text) {
+        if (!text) return;
         try {
             addMessage({
                 id: Date.now() + Math.random(),
@@ -568,9 +569,7 @@
             }
             refreshChat();
             setTimeout(() => {
-                const line = cardLine(40) || (accept
-                    ? (isRp ? '红包收了。' : '收到了。')
-                    : (isRp ? '这个我不要，退你了。' : '钱你留着吧，我不缺。'));
+                const line = cardLine(40);
                 taSays(line);
             }, 1200 + Math.random() * 1800);
         }, 2400 + Math.random() * 2200);
@@ -595,7 +594,7 @@
         sysMsg(`你给了「${taName()}」¥${amt.toFixed(2)} 零花钱`);
         refreshChat();
         setTimeout(() => {
-            const line = cardLine(40) || '够用了，谢谢。';
+            const line = cardLine(40);
             taSays(line);
         }, 1300 + Math.random() * 1600);
         showNotification(`已给他 ¥${amt.toFixed(2)} 零花钱`, 'success', 2000);
@@ -617,7 +616,7 @@
             sysMsg(`你翻出了「${taName()}」藏的 ¥${amt.toFixed(2)}，全部充公`);
             refreshChat();
             setTimeout(() => {
-                const line = cardLine(40) || '……那是我攒的。';
+                const line = cardLine(40);
                 taSays(line);
                 b.secret = round2(200 + Math.random() * 900);   // 他又会偷偷攒一点
                 try { localStorage.setItem(balKey(), JSON.stringify(getBal())); } catch (e) { }
@@ -628,7 +627,7 @@
             sysMsg(`你把「${taName()}」藏的 ¥${amt.toFixed(2)} 放回去了，当没看见`);
             refreshChat();
             setTimeout(() => {
-                const line = cardLine(40) || '你什么都没看见。';
+                const line = cardLine(40);
                 taSays(line);
             }, 1200 + Math.random() * 1200);
         }
@@ -657,8 +656,8 @@
 
         setTimeout(() => {
             const line = action === 'accept'
-                ? (cardLine(40) || '收了就好。')
-                : (cardLine(40) || '怎么又退回来。');
+                ? (cardLine(40))
+                : (cardLine(40));
             taSays(line);
         }, 1000 + Math.random() * 1500);
     }

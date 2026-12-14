@@ -50,22 +50,8 @@
     }
 
     function pickLibLine(fallbackList, chance) {
-        const p = (chance == null ? 0.5 : chance);
-        try {
-            if (typeof window.pickCardLine === 'function' && Math.random() < p) {
-                const t = window.pickCardLine(40, null);
-                if (t) return t;
-            }
-            if (typeof customReplies !== 'undefined' && Array.isArray(customReplies) && customReplies.length) {
-                if (Math.random() < p) {
-                    const pool = (window.CardPool && typeof window.CardPool.all === 'function')
-                        ? window.CardPool.all()
-                        : customReplies.filter(x => typeof x === 'string' && x.trim());
-                    if (pool.length) return pool[Math.floor(Math.random() * pool.length)].slice(0, 40);
-                }
-            }
-        } catch (e) { }
-        return fallbackList[Math.floor(Math.random() * fallbackList.length)];
+        // 只从字卡库取话；库里没有就返回空，不再用系统自带台词兜底
+        return strictCardLine(40) || null;
     }
 
     /* 只在字卡库里取一句话；库里没有就返回 null（绝不自己编） */
@@ -551,7 +537,7 @@
         }, 22000);
     }
 
-    const WATCH_LINES = ['我在旁边看着。', '这步走这儿？', '你们快点。', '我先不说话。', '看着挺乐。', '下一局换我。'];
+    const WATCH_LINES = [];
 
     function watchTick() {
         if (!sheet || sheet.classList.contains('rs-hidden')) return;
@@ -560,7 +546,7 @@
         /* 围观的人偶尔搭一句 */
         if (Math.random() < 0.35) {
             const w = one(watchers);
-            const line = strictCardLine(40) || one(WATCH_LINES);
+            const line = strictCardLine(40);
             chatSay(line, 'ta', w.name);
         }
         /* 偶尔有人想换人 */
@@ -819,23 +805,9 @@
         [0, 3, 6], [1, 4, 7], [2, 5, 8],
         [0, 4, 8], [2, 4, 6]
     ];
-    const TTT_WIN_LINES = [
-        '这局是我的。',
-        '差一点点，下次让你先走。',
-        '你走神了？',
-        '再来一局，我不信你会一直输。'
-    ];
-    const TTT_LOSE_LINES = [
-        '你赢了……好吧，我认输。',
-        '厉害，我记住了。',
-        '这步我没算到。',
-        '再来一局，我不会再让你了。'
-    ];
-    const TTT_DRAW_LINES = [
-        '平局。我们好像很默契。',
-        '谁也没赢，那就再来一局。',
-        '棋盘都满了，还挺难分。'
-    ];
+    const TTT_WIN_LINES = [];
+    const TTT_LOSE_LINES = [];
+    const TTT_DRAW_LINES = [];
 
     let tttBoard = ['', '', '', '', '', '', '', '', ''];
     let tttOver = false;
@@ -1241,7 +1213,7 @@
         const talks = document.getElementById('gm-talks');
         if (talks) {
             const hello = strictCardLine(40);
-            talks.innerHTML = `<div class="gm-bubble gm-bubble-ta">${esc(hello || '一起画吧，我先看着你。')}</div>`;
+            talks.innerHTML = hello ? `<div class="gm-bubble gm-bubble-ta">${esc(hello)}</div>` : '';
         }
     }
 
@@ -1419,24 +1391,15 @@
     const ACTIONS = {
         undo: {
             label: '悔棋', accept: 0.55,
-            askMe: ['悔一步行不行？', '这步我走错了，能悔吗？', '让我悔一步，就一步。'],
-            askTa: ['我刚那步下错了，能悔吗？', '悔一步，好不好？', '我想把刚才那步收回来。'],
-            ok: ['行吧，就这一次。', '悔吧，下不为例。', '嗯，让你悔。', '好，重来那步。'],
-            no: ['落子无悔，认了吧。', '不行，想好了再落。', '不许悔，接着下。']
+            askMe: [], askTa: [], ok: [], no: []
         },
         cute: {
             label: '卖萌', accept: 0.8,
-            askMe: ['让我一步嘛～', '看在我这么乖的份上，让让我？', '我卖个萌，你让我一次？'],
-            askTa: ['你让我一步嘛，就一步～', '我这么可爱，让让我？', '拜托拜托，让我一手。'],
-            ok: ['好，让着你。', '拿你没办法。', '就这一次啊。', '行行行，都听你的。'],
-            no: ['卖萌也没用。', '不吃这套。', '好好下棋。']
+            askMe: [], askTa: [], ok: [], no: []
         },
         flip: {
             label: '掀桌', accept: 0.5,
-            askMe: ['不玩了，掀桌！', '这局不算，掀了。', '桌子我掀了。'],
-            askTa: ['我不玩了，掀桌！', '这局重来，掀了。', '棋盘我不想要了。'],
-            ok: ['掀吧掀吧，重来。', '行，重开一局。', '随你，反正也没下完。'],
-            no: ['坐下，接着下。', '掀什么桌，重来也没用。', '不许掀，下完这局。']
+            askMe: [], askTa: [], ok: [], no: []
         }
     };
 
@@ -1522,7 +1485,7 @@
         const api = gameApi(prefix);
         api.reset();
         statusOf(prefix, '桌子被掀了，棋子撒了一地，重开一局吧');
-        pushTalk(prefix, '……好，重来。', 'ta');
+        pushTalk(prefix, strictCardLine(40), 'ta');
     }
 
     // 我提出的请求：TA 决定答不答应
@@ -1535,16 +1498,16 @@
             showNotification('这局已经结束了，重开一局再折腾吧', 'info', 1800);
             return;
         }
-        pushTalk(prefix, one(cfg.askMe), 'me');
         statusOf(prefix, `你提出了「${cfg.label}」，等 ${esc(taName())} 回答…`);
         setTimeout(() => {
             const ok = Math.random() < cfg.accept;
             if (!ok) {
-                statusOf(prefix, `<b>${esc(taName())}没答应：${esc(one(cfg.no))}</b>`);
-                pushTalk(prefix, one(cfg.no), 'ta');
+                const taNo = strictCardLine(40);
+                statusOf(prefix, `<b>${esc(taName())}没答应${taNo ? '：' + esc(taNo) : ''}</b>`);
+                pushTalk(prefix, taNo, 'ta');
                 return;
             }
-            pushTalk(prefix, one(cfg.ok), 'ta');
+            pushTalk(prefix, strictCardLine(40), 'ta');
             if (kind === 'undo') {
                 const n = api.drop(2);
                 statusOf(prefix, n ? `TA 让你悔了一步，重新下吧` : '还没落子呢，没什么可悔的');
@@ -1561,7 +1524,7 @@
         const cfg = ACTIONS[kind];
         return `
             <div class="gm-ask-card">
-                <div class="gm-ask-text"><b>${esc(taName())}</b> 想${cfg.label}：${esc(one(cfg.askTa))}</div>
+                <div class="gm-ask-text"><b>${esc(taName())}</b> 想${cfg.label}：${esc(strictCardLine(40) || '')}</div>
                 <div class="gm-ask-btns">
                     <button class="gm-ask-btn yes" data-ans="yes">答应</button>
                     <button class="gm-ask-btn no" data-ans="no">不答应</button>
@@ -1580,7 +1543,7 @@
         const box = document.getElementById(prefix === 'gk' ? 'gk-ask' : 'tt-ask');
         if (box) box.innerHTML = askHTML(kind);
         statusOf(prefix, `${esc(taName())}想${ACTIONS[kind].label}，等你回答`);
-        pushTalk(prefix, one(ACTIONS[kind].askTa), 'ta');
+        pushTalk(prefix, strictCardLine(40), 'ta');
     }
 
     function answerPartner(prefix, yes) {
@@ -1593,12 +1556,12 @@
         if (box) box.innerHTML = '';
 
         if (!yes) {
-            pushTalk(prefix, '那就继续吧。', 'ta');
+            pushTalk(prefix, strictCardLine(40), 'ta');
             statusOf(prefix, `你没答应，${esc(taName())}只好接着下`);
             return;
         }
 
-        pushTalk(prefix, '那我来了。', 'ta');
+        pushTalk(prefix, strictCardLine(40), 'ta');
         if (kind === 'undo') {
             api.drop(1);
             statusOf(prefix, `${esc(taName())}悔了一步，重新想`);

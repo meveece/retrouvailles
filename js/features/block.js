@@ -27,22 +27,9 @@
         taBegInstant: 'blockTaBegInstant'
     });
 
-    var TA_BLOCK_LINES = [
-        '……我先不看了。',
-        '别找我了，我现在不想说话。',
-        '嗯。先这样吧。'
-    ];
-    var TA_UNBLOCK_LINES = [
-        '……算了，你发吧。',
-        '行吧，我把你放出来了。',
-        '刚才是我脾气不好。'
-    ];
-    var TA_BEG_LINES = [
-        '……我错了，能不能把我放出来。',
-        '别拉黑了，我以后注意。',
-        '手机还我，我保证不闹了。',
-        '我知道错了，就这一次。'
-    ];
+    var TA_BLOCK_LINES = [];
+    var TA_UNBLOCK_LINES = [];
+    var TA_BEG_LINES = [];
 
     var S = null;
     var ui = { bar: null, txt: null, act: null, mask: null, title: null, sub: null, btns: null, btn: null };
@@ -95,6 +82,13 @@
     function blocked() { var s = load(); return s.byMe || s.byTa; }
 
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function cardLine(max) {
+        try {
+            if (typeof window.pickCardLine === 'function') return window.pickCardLine(max || 40, null) || '';
+        } catch (e) { }
+        return '';
+    }
 
     function sysText(text) {
         try {
@@ -272,7 +266,7 @@
             if (Math.random() < CFG.askUnblockChance) {
                 st.byTa = false; st.atTa = 0; save();
                 renderBar();
-                setTimeout(function () { taSay(pick(TA_UNBLOCK_LINES)); }, 900);
+                setTimeout(function () { taSay(cardLine()); }, 900);
             } else {
                 taSay('不要。');
             }
@@ -283,7 +277,7 @@
         var s = load();
         if (s.byMe || s.byTa) return;
         s.byTa = true; s.atTa = Date.now(); s.asked = 0; save();
-        setTimeout(function () { taSay(pick(TA_BLOCK_LINES)); }, 400);
+        setTimeout(function () { taSay(cardLine()); }, 400);
         setTimeout(function () {
             sysText('「' + partnerName() + '」把你拉黑了');
             renderBar();
@@ -296,7 +290,7 @@
         s.byTa = false; s.atTa = 0; save();
         renderBar();
         setTimeout(function () {
-            taSay(pick(TA_UNBLOCK_LINES));
+            taSay(cardLine());
             sysText('「' + partnerName() + '」把你放出来了');
         }, 600);
     }
@@ -322,7 +316,7 @@
         try { if (window.TalkGate) window.TalkGate.permit(); } catch (e) { }
         setTimeout(function () {
             try { if (window.TalkGate) window.TalkGate.permit(); } catch (e) { }
-            taSay(pick(TA_BEG_LINES));
+            taSay(cardLine());
         }, 300);
         setTimeout(function () {
             sysText('「' + partnerName() + '」在求你把他放出来 —— 点上面的「解除」');

@@ -56,8 +56,8 @@
     }
 
     function taLines(opts, list) {
-        const c = cardLine(opts);
-        return c || list[Math.floor(Math.random() * list.length)];
+        // 只从字卡库取话；库里没有就返回空，不再用系统自带台词兜底
+        return cardLine(opts) || '';
     }
 
     function fitCanvas(cv, w, h) {
@@ -135,8 +135,8 @@
             if (dead) return;
             dead = true; who = w;
             say(opts, w === 'me'
-                ? taLines(opts, ['你自己撞上去了。', '这局我赢了。', '手别抖。'])
-                : taLines(opts, ['我撞了。', '这不算，再来。', '你运气好。']), 0.95);
+                ? taLines(opts)
+                : taLines(opts), 0.95);
         }
 
         function stepMe() {
@@ -429,8 +429,8 @@
                 whoEl.textContent = byMe ? '你输了' : '你赢了';
                 dropBtn.disabled = true;
                 say(opts, byMe
-                    ? taLines(opts, ['歪了，输给我了。', '手抖了吧。', '这局我赢了。'])
-                    : taLines(opts, ['……我放歪了。', '这局算你赢。', '手滑，不算。']), 0.95);
+                    ? taLines(opts)
+                    : taLines(opts), 0.95);
                 return;
             }
             tower.push({ x: l, w: overlap });
@@ -525,8 +525,8 @@
                 over = true;
                 tipEl.textContent = who === 'me' ? '你赢了 ' + score.me + ' : ' + score.ta : '他赢了 ' + score.ta + ' : ' + score.me;
                 say(opts, who === 'me'
-                    ? taLines(opts, ['这球我接不住。', '让你一局。', '再来，我不服。'])
-                    : taLines(opts, ['球太软了。', '就这？', '还打吗？']), 0.95);
+                    ? taLines(opts)
+                    : taLines(opts), 0.95);
                 return;
             }
             say(opts, cardLine(opts), 0.2);

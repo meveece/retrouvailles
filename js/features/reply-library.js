@@ -2851,3 +2851,116 @@ function applyAllAvatarFrames() {
         document.documentElement.style.setProperty('--avatar-corner-radius', settings.avatarCornerRadius + 'px');
     }
 }
+
+/* ===== 回复库按梦角独立编辑（不切全站、不刷新） ===== */
+(function () {
+    var RL = { backup: null };
+
+    function snapshot() {
+        RL.backup = {
+            customReplies: customReplies,
+            customPokes: customPokes,
+            customStatuses: customStatuses,
+            customMottos: customMottos,
+            customIntros: customIntros,
+            customMoods: customMoods,
+            customFishing: customFishing,
+            customEmojis: customEmojis,
+            stickerLibrary: stickerLibrary,
+            myStickerLibrary: myStickerLibrary,
+            customReplyGroups: window.customReplyGroups,
+            customPokeGroups: window.customPokeGroups,
+            customStatusGroups: window.customStatusGroups
+        };
+    }
+
+    async function pull(sid) {
+        var pfx = (typeof APP_PREFIX !== 'undefined' && APP_PREFIX) ? APP_PREFIX : 'CHAT_APP_V3_';
+        var get = function (field) {
+            return localforage.getItem(pfx + sid + '_' + field).catch(function () { return null; });
+        };
+        var r = await Promise.all([
+            get('customReplies'), get('customPokes'), get('customStatuses'), get('customMottos'),
+            get('customIntros'), get('customMoods'), get('customFishing'), get('customEmojis'),
+            get('stickerLibrary'), get('myStickerLibrary'),
+            get('customReplyGroups'), get('customPokeGroups'), get('customStatusGroups')
+        ]);
+        customReplies = Array.isArray(r[0]) ? r[0] : [];
+        customPokes = Array.isArray(r[1]) ? r[1] : [];
+        customStatuses = Array.isArray(r[2]) ? r[2] : [];
+        customMottos = Array.isArray(r[3]) ? r[3] : [];
+        customIntros = Array.isArray(r[4]) ? r[4] : [];
+        customMoods = Array.isArray(r[5]) ? r[5] : [];
+        customFishing = Array.isArray(r[6]) ? r[6] : [];
+        customEmojis = Array.isArray(r[7]) ? r[7] : [];
+        stickerLibrary = Array.isArray(r[8]) ? r[8] : [];
+        myStickerLibrary = Array.isArray(r[9]) ? r[9] : [];
+        window.customReplyGroups = Array.isArray(r[10]) ? r[10] : [];
+        window.customPokeGroups = Array.isArray(r[11]) ? r[11] : [];
+        window.customStatusGroups = Array.isArray(r[12]) ? r[12] : [];
+    }
+
+    function restore() {
+        if (!RL.backup) return;
+        customReplies = RL.backup.customReplies;
+        customPokes = RL.backup.customPokes;
+        customStatuses = RL.backup.customStatuses;
+        customMottos = RL.backup.customMottos;
+        customIntros = RL.backup.customIntros;
+        customMoods = RL.backup.customMoods;
+        customFishing = RL.backup.customFishing;
+        customEmojis = RL.backup.customEmojis;
+        stickerLibrary = RL.backup.stickerLibrary;
+        myStickerLibrary = RL.backup.myStickerLibrary;
+        window.customReplyGroups = RL.backup.customReplyGroups;
+        window.customPokeGroups = RL.backup.customPokeGroups;
+        window.customStatusGroups = RL.backup.customStatusGroups;
+        RL.backup = null;
+        if (typeof window !== 'undefined') window.__rlEditSid = null;
+    }
+
+    function resetTabs() {
+        currentMajorTab = 'reply';
+        currentSubTab = 'custom';
+        _batchModeActive = false;
+        _batchSelectedIndices.clear();
+        _searchVisible = false;
+        _searchQuery = '';
+        _activeGroupFilter = null;
+        _cardPages = {};
+        var ann = document.getElementById('announcement-panel');
+        var list = document.getElementById('custom-replies-list');
+        var sub = document.getElementById('cr-sub-tabs');
+        var add = document.getElementById('add-custom-reply');
+        var batch = document.getElementById('batch-ops-toolbar');
+        if (ann) ann.style.display = 'none';
+        if (list) list.style.display = '';
+        if (sub) sub.style.display = '';
+        if (add) add.style.display = '';
+        if (batch) batch.style.display = '';
+        document.querySelectorAll('.sidebar-btn').forEach(function (b) {
+            b.classList.toggle('active', b.dataset.major === 'reply');
+        });
+    }
+
+    // 兜底：关闭按钮直接绑定恢复，避免任何关闭路径绕过 hideModal 钩子
+    var _rlClose = document.getElementById('close-custom-replies');
+    if (_rlClose && !_rlClose._rlBound) {
+        _rlClose._rlBound = '1';
+        _rlClose.addEventListener('click', function () {
+            if (typeof window.__rlRestoreReplyLib === 'function') window.__rlRestoreReplyLib();
+        });
+    }
+
+    window.__rlOpenForSession = async function (sid) {
+        if (!sid || typeof localforage === 'undefined') return;
+        snapshot();
+        window.__rlEditSid = sid;
+        await pull(sid);
+        resetTabs();
+        renderReplyLibrary();
+        if (typeof showModal === 'function') showModal(DOMElements.customRepliesModal.modal);
+    };
+
+    window.__rlRestoreReplyLib = restore;
+})();

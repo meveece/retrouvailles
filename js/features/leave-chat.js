@@ -65,6 +65,7 @@
     }
 
     function taSay(text) {
+        if (!text) return;
         let sp = null;
         try { if (window.GroupRoles) sp = window.GroupRoles.pickSpeaker(); } catch (e) { }
         try {

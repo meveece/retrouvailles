@@ -225,6 +225,7 @@
     }
 
     function taSay(text) {
+        if (!text) return;
         try {
             addMessage({
                 id: Date.now() + Math.random(),
@@ -251,7 +252,7 @@
             /* 他偏头躲开：东西不挂在他脸上 */
             addSys(`你朝「${partnerName()}」扔了一个${it.name}，「${partnerName()}」偏头躲开了`);
             setTimeout(() => {
-                taSay(cardLine(40) || '没砸着。');
+                taSay(cardLine(40));
             }, 900 + Math.random() * 900);
         } else {
             st.ta[k] = (st.ta[k] || 0) + 1;
@@ -277,7 +278,7 @@
                 });
                 refresh();
             } else {
-                const line = cardLine(40) || '你几岁了。';
+                const line = cardLine(40);
                 taSay(line);
             }
         }, dodged ? 2200 + Math.random() * 1600 : 1600 + Math.random() * 2200);
@@ -294,7 +295,7 @@
             msg.special.state = 'dodge';
             msg.special.card.result = '你躲开了，砸在墙上';
             refresh();
-            setTimeout(() => taSay(cardLine(40) || '躲得挺快。'), 900 + Math.random() * 800);
+            setTimeout(() => taSay(cardLine(40)), 900 + Math.random() * 800);
             return;
         }
 
@@ -344,7 +345,7 @@
             }
             refresh();
             setTimeout(() => {
-                taSay(agree ? (cardLine(40) || '擦吧。') : (cardLine(40) || '不许擦，留着。'));
+                taSay(agree ? (cardLine(40)) : (cardLine(40)));
             }, 900);
         }, 1800 + Math.random() * 1600);
     }
@@ -371,7 +372,7 @@
         const card = {
             title: '锁屏警告',
             head: 'lock',
-            text: `屏幕亮了。${Math.random() < 0.5 ? '又在偷偷看我消息？' : '睡觉前不许再刷。'}`,
+            text: '',
             options: [
                 { v: 'plead', label: '求饶', tone: 'yes' },
                 { v: 'admit', label: '大方承认', tone: 'yes' },
@@ -385,7 +386,7 @@
     }
 
     const HARD_LINES = {
-        lock: ['没收手机。', '求饶也没用，锁屏。', '明天再聊，现在放下。', '说了不听，那就我收着。']
+        lock: []
     };
 
     /* ---------- 3 · 2 · 1 倒数 ---------- */
@@ -420,13 +421,13 @@
             msg.special.state = 'agree';
             msg.special.card.result = '你答应去休息了，他没再为难你';
             refresh();
-            setTimeout(() => taSay(cardLine(40) || '乖，睡吧。'), 700 + Math.random() * 500);
+            setTimeout(() => taSay(cardLine(40)), 700 + Math.random() * 500);
             return;
         }
         msg.special.state = 'refuse';
         msg.special.card.result = '你说不休息，他把手机锁了';
         refresh();
-        setTimeout(() => taSay(cardLine(40) || '那就锁着。'), 600 + Math.random() * 500);
+        setTimeout(() => taSay(cardLine(40)), 600 + Math.random() * 500);
         setTimeout(() => {
             addSys(`「${partnerName()}」把你的手机锁了`);
             refresh();
@@ -451,15 +452,11 @@
                 refresh();
                 setTimeout(() => {
                     if (soft) {
-                        taSay(cardLine(40) || '下次记得锁屏。');
+                        taSay(cardLine(40));
                         return;
                     }
                     const pool = HARD_LINES.lock;
-                    taSay(pool[Math.floor(Math.random() * pool.length)]);
-                    // 拒绝之后还会追加一个实际要求，让「被拒」看得出来
-                    setTimeout(() => {
-                        taSay('手机放客厅，拍张照给我。');
-                    }, 1300);
+                    taSay((pool && pool.length) ? pool[Math.floor(Math.random() * pool.length)] : cardLine(40));
                 }, 800);
             }, 1500 + Math.random() * 1400);
         } else if (act === 'admit') {
@@ -469,7 +466,7 @@
             calmUntil = Date.now() + 40 * 60 * 1000;
             refresh();
             setTimeout(() => {
-                taSay(cardLine(40) || '认得挺干脆，那就这样。');
+                taSay(cardLine(40));
             }, 700 + Math.random() * 600);
         } else {
             msg.special.state = 'ignore';
@@ -478,7 +475,7 @@
             setTimeout(() => {
                 // 先来一轮 3-2-1：倒数完再问一遍休不休息
                 if (Math.random() < CFG.warnIgnoreCountdown) {
-                    taSay(cardLine(30) || '行。');
+                    taSay(cardLine(30));
                     setTimeout(() => {
                         showCountdown(() => {
                             addTaCard({
@@ -497,10 +494,10 @@
                 }
                 const angry = Math.random() < CFG.warnIgnoreAngry;
                 if (!angry) {
-                    taSay(cardLine(40) || '算了。');
+                    taSay(cardLine(40));
                     return;
                 }
-                taSay(cardLine(40) || '那我把屏幕锁了。');
+                taSay(cardLine(40));
                 refresh();
                 // 和查岗一样：生气之后再掷一次，够狠就直接锁屏
                 if (Math.random() < CFG.warnLockChance && window.PatrolMe && typeof window.PatrolMe.lock === 'function') {
@@ -628,12 +625,12 @@
             msg.special.state = 'agree';
             msg.special.card.result = '你同意了，擦干净了';
             refresh();
-            setTimeout(() => taSay(cardLine(40) || '下次别挡。'), 900);
+            setTimeout(() => taSay(cardLine(40)), 900);
         } else {
             msg.special.state = 'refuse';
             msg.special.card.result = '你不同意，就挂着';
             refresh();
-            setTimeout(() => taSay(cardLine(40) || '行，挂着吧。'), 900);
+            setTimeout(() => taSay(cardLine(40)), 900);
         }
     });
 
