@@ -80,7 +80,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             try { window.__reloadGroupChatForSession(); } catch (e) { console.warn('群聊设置加载失败', e); }
         }
         if (typeof initHomeScreen === 'function') {
-            await safeAwait(initHomeScreen());
+            const afterSwitch = (function () {
+                try { return sessionStorage.getItem(APP_PREFIX + 'enterChatAfterReload') === '1'; }
+                catch (e) { return false; }
+            })();
+            if (afterSwitch) {
+                /* 从聊天列表切过来的这一趟：先把聊天界面交出去，主页初始化排到后台，
+                   别让主页读日期/挂定时器这些事挡住首屏 ready */
+                setTimeout(() => { try { initHomeScreen(); } catch (e) { console.warn('主页初始化延后失败', e); } }, 0);
+            } else {
+                await safeAwait(initHomeScreen());
+            }
         }
         
         /* 首屏该画的东西已经画完，先把界面交出去；剩下的后台跑 */
@@ -148,7 +158,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             } else if (document.visibilityState === 'visible') {
                 try {
                     const backup = typeof _tryRecoverFromBackup === 'function' ? _tryRecoverFromBackup() : null;
-                    if (backup && Array.isArray(backup.messages) && backup.messages.length > 0 && Array.isArray(messages) && backup.messages.length > messages.length) {
+                    /* 只恢复本会话的备份：跨会话备份绝不能搬过来覆盖当前梦角的记录 */
+                    const backupSameSession = backup && backup.sessionId && backup.sessionId === SESSION_ID;
+                    if (backupSameSession && Array.isArray(backup.messages) && backup.messages.length > 0 && Array.isArray(messages) && backup.messages.length > messages.length) {
                         console.warn('[visibilitychange] 检测到备份消息比当前更多，自动尝试恢复');
                         try {
                             messages = backup.messages.map(m => ({

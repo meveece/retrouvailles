@@ -311,7 +311,10 @@
             WELCOME_ICONS: [
                 "fas fa-heart", "fas fa-star", "fas fa-moon", "fas fa-sun", "fas fa-cloud", "fas fa-feather", "fas fa-book", "fas fa-music", "fas fa-pen", "fas fa-key", "fas fa-compass", "fas fa-globe", "fas fa-leaf", "fas fa-water", "fas fa-fire", "fas fa-snowflake", "fas fa-umbrella", "fas fa-anchor", "fas fa-bell", "fas fa-gem", "fas fa-crown", "fas fa-dragon", "fas fa-feather-alt", "fas fa-fish", "fas fa-frog", "fas fa-hat-wizard", "fas fa-magic", "fas fa-ring", "fas fa-scroll", "fas fa-shield-alt", "fas fa-dove", "fas fa-cat", "fas fa-dog", "fas fa-horse", "fas fa-otter", "fas fa-paw", "fas fa-spider", "fas fa-kiwi-bird", "fas fa-crow", "fas fa-dove", "fas fa-seedling", "fas fa-tree", "fas fa-mountain", "fas fa-water", "fas fa-wind", "fas fa-volcano", "fas fa-meteor", "fas fa-satellite", "fas fa-rocket", "fas fa-user-astronaut"
             ],
-            PARTNER_STATUSES: [],
+            PARTNER_STATUSES: [
+                "在线", "在发呆", "刚洗完澡", "在看手机", "有点困", "在忙一会儿",
+                "刚吃完饭", "在听歌", "心情不错", "在打盹", "刚醒", "在喝咖啡"
+            ],
             REPLY_MESSAGES: [],
             REPLY_EMOJIS: [],
             POKE_ACTIONS: [],

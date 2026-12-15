@@ -197,7 +197,7 @@ function loadMoreHistory() {
                 readReceiptsEnabled: true,
                 replyEnabled: true,
                 lastStatusChange: Date.now(),
-                nextStatusChange: 1 + Math.random() * 7,
+                nextStatusChange: 0.3 + Math.random() * 0.9,
                 fontSize: 16,
                 bubbleStyle: 'standard',
                 messageFontFamily: "'Noto Serif SC', serif",
@@ -409,6 +409,14 @@ const loadData = async () => {
 
         if (savedSettings) Object.assign(settings, savedSettings);
 
+        /* 状态轮换间隔归一化：旧存档可能残留旧的 1–7 小时大值，统一按新的 18–72 分钟随机 */
+        if (!(typeof settings.nextStatusChange === 'number' && isFinite(settings.nextStatusChange) && settings.nextStatusChange <= 1.2)) {
+            settings.nextStatusChange = 0.3 + Math.random() * 0.9;
+            if (!(typeof settings.lastStatusChange === 'number' && isFinite(settings.lastStatusChange))) {
+                settings.lastStatusChange = Date.now();
+            }
+        }
+
         /* 最长等待一次性放开到 20 分钟：只补一次，之后她自己在「回复速度」里拖滑块不会被反复改回去 */
         if (!settings.delayLongApplied) {
             settings.replyDelayMax = 1200000;
@@ -513,14 +521,21 @@ const loadData = async () => {
         window._customReplies = customReplies;
         window._CONSTANTS = CONSTANTS;
 
+        /* 头像兜底链：独立 key 优先；读不到时回退本会话 settings 里已存的头像，
+           最后「我」的头像再回退共享备份 SHARED_myAvatar。
+           独立 key 缺失时绝不能用空串把 settings 里已存的头像覆盖掉，否则重开后头像就没了 */
+        let _sharedMyAvatar = '';
+        try { _sharedMyAvatar = localStorage.getItem(APP_PREFIX + 'SHARED_myAvatar') || ''; } catch (e) { }
+        const _partnerAvatar = partnerAvatarSrc || settings.partnerAvatar || '';
+        const _myAvatar = myAvatarSrc || settings.myAvatar || _sharedMyAvatar || '';
         if (DOMElements && DOMElements.partner && DOMElements.me) {
-            updateAvatar(DOMElements.partner.avatar, partnerAvatarSrc);
-            updateAvatar(DOMElements.me.avatar, myAvatarSrc);
+            updateAvatar(DOMElements.partner.avatar, _partnerAvatar);
+            updateAvatar(DOMElements.me.avatar, _myAvatar);
         }
         /* 头像 src 也放一份进 settings：他的手机 / 朋友圈 / 消息气泡都从这里取，"我"才不会变默认小人 */
         try {
-            settings.partnerAvatar = partnerAvatarSrc || '';
-            settings.myAvatar = myAvatarSrc || '';
+            settings.partnerAvatar = _partnerAvatar;
+            settings.myAvatar = _myAvatar;
         } catch (e) { }
 
         if (savedChatBg) {
@@ -542,7 +557,12 @@ const loadData = async () => {
 
         try { await initMoodData(); } catch(e) { console.warn("心情数据加载失败", e); }
         try { await loadEnvelopeData(); } catch(e) { console.warn("信封数据加载失败", e); }
-        
+
+        /* 进入本会话 = 已读：清掉后台别的梦角留下的未读红点标记，落盘一次 */
+        let _unreadCleared = false;
+        messages.forEach(m => { if (m && m.unread) { m.unread = false; _unreadCleared = true; } });
+        if (_unreadCleared) { try { throttledSaveData(); } catch (e) { } }
+
         displayedMessageCount = HISTORY_BATCH_SIZE;
         
         setTimeout(() => {
@@ -635,6 +655,14 @@ function _backupCriticalData() {
     /* 切会话时已经整体落过盘，这一遍全量备份纯属白等，跳过 */
     if (window.__skipBackupOnce) { window.__skipBackupOnce = false; return; }
     try {
+        /* 空会话不覆盖旧备份：若当前没有消息、而旧备份里还留着记录，
+           说明这是刚建的空梦角/异常掉档，保留旧备份以便下次找回，别把记录冲掉 */
+        const prevBackup = _tryRecoverFromBackup();
+        const prevHasMsgs = prevBackup && Array.isArray(prevBackup.messages) && prevBackup.messages.length > 0;
+        const curEmpty = !messages || messages.length === 0;
+        if (curEmpty && prevHasMsgs) {
+            return;
+        }
         const backupPayload = {
             ts: Date.now(),
             messages: messages,
@@ -983,6 +1011,12 @@ function manageAutoSendTimer() {
             DOMElements.partner.name.textContent = settings.partnerName;
             DOMElements.me.name.textContent = settings.myName;
             DOMElements.partner.status.textContent = settings.partnerStatus || '在线';
+            /* 头部还停在默认「在线」时，从回复库的对方状态里挑一条落上去；状态库为空则保持在线 */
+            if ((!settings.partnerStatus || settings.partnerStatus === '在线') && typeof window._triggerStatusChange === 'function') {
+                const pool = (typeof customStatuses !== 'undefined' && customStatuses) || [];
+                const builtin = (CONSTANTS.PARTNER_STATUSES || []);
+                if (pool.length || builtin.length) window._triggerStatusChange();
+            }
             DOMElements.me.statusText.textContent = settings.myStatus;
             if (typeof window.updateDynamicNames === 'function') window.updateDynamicNames();
             document.documentElement.style.setProperty('--font-size', `${settings.fontSize}px`);
@@ -2726,14 +2760,20 @@ function showModal(modalElement, focusElement = null) {
 
             settings.partnerStatus = newStatus;
             settings.lastStatusChange = Date.now();
-            settings.nextStatusChange = 1 + Math.random() * 7;
+            settings.nextStatusChange = 0.3 + Math.random() * 0.9;
             DOMElements.partner.status.textContent = newStatus;
             throttledSaveData();
         };
 
         const checkStatusChange = () => {
             if ((Date.now() - settings.lastStatusChange) / 36e5 >= settings.nextStatusChange) {
-                window._triggerStatusChange();
+                /* 到点后按概率换：约六成概率这条状态换掉，没掷中就重新计时 */
+                if (Math.random() < 0.6) {
+                    window._triggerStatusChange();
+                } else {
+                    settings.lastStatusChange = Date.now();
+                    settings.nextStatusChange = 0.3 + Math.random() * 0.9;
+                }
             }
         };
 
@@ -2787,20 +2827,44 @@ function showModal(modalElement, focusElement = null) {
 window.initializeSession = async function() {
     await migrateData();
 
-    const sessionsData = await localforage.getItem(`${APP_PREFIX}sessionList`);
-    sessionList = sessionsData || [];
+    /* sessionList / lastSessionId 在 localStorage 留一份冗余：
+       万一 IndexedDB 被浏览器清空或隐私模式下读不到，也能从副本找回旧会话，
+       不至于新建一个空梦角把旧记录和备份冲掉 */
+    const _lsListKey = APP_PREFIX + 'sessionList';
+    const _lsLastKey = APP_PREFIX + 'lastSessionId';
+    const _lsGetJSON = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+    const _lsSetJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+
+    let sessionsData = await localforage.getItem(_lsListKey);
+    if (!Array.isArray(sessionsData) || sessionsData.length === 0) {
+        const ls = _lsGetJSON(_lsListKey);
+        if (Array.isArray(ls) && ls.length > 0) sessionsData = ls;
+    }
+    /* 本地紧急备份里记着上一个会话号，最后一道兜底 */
+    if (!Array.isArray(sessionsData) || sessionsData.length === 0) {
+        try {
+            const b = JSON.parse(localStorage.getItem(_BACKUP_PREFIX + 'critical') || 'null');
+            if (b && b.sessionId) sessionsData = [{ id: b.sessionId, name: '梦角', createdAt: Date.now() }];
+        } catch (e) { }
+    }
+    sessionList = Array.isArray(sessionsData) ? sessionsData : [];
 
     const hash = window.location.hash.substring(1);
     if (hash && sessionList.some(s => s.id === hash)) {
         SESSION_ID = hash;
     } else if (sessionList.length > 0) {
-        const lastId = await localforage.getItem(`${APP_PREFIX}lastSessionId`);
+        let lastId = await localforage.getItem(_lsLastKey);
+        if (!lastId) lastId = _lsGetJSON(_lsLastKey);
         SESSION_ID = lastId && sessionList.some(s => s.id === lastId) ? lastId : sessionList[0].id;
     } else {
         SESSION_ID = await createNewSession(false);
     }
 
-    await localforage.setItem(`${APP_PREFIX}lastSessionId`, SESSION_ID);
+    /* 恢复结果双写回 localforage 与 localStorage 副本 */
+    try { await localforage.setItem(_lsListKey, sessionList); } catch (e) { }
+    _lsSetJSON(_lsListKey, sessionList);
+    try { await localforage.setItem(_lsLastKey, SESSION_ID); } catch (e) { }
+    _lsSetJSON(_lsLastKey, SESSION_ID);
 }
 
 document.addEventListener('DOMContentLoaded', function() {

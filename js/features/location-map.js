@@ -17,35 +17,40 @@
 
     function rnd(a, b) { return a + Math.random() * (b - a); }
 
-    /* 五档距离：画面上的间距和文字、米数一一对应 */
+    /* 距离档位只用于画面间距和距离词；米数完全随机、不设硬上限，米/公里都可能 */
     const DIST_BANDS = [
-        { label: '就在身边', px: [24, 46], m: [15, 70], weight: 22 },
-        { label: '很近', px: [52, 92], m: [80, 260], weight: 28 },
-        { label: '不算远', px: [98, 138], m: [300, 850], weight: 22 },
-        { label: '有点远', px: [144, 184], m: [900, 2300], weight: 18 },
-        { label: '挺远的', px: [190, 226], m: [2500, 6000], weight: 10 }
+        { label: '就在身边', px: [24, 46], up: 50 },
+        { label: '很近', px: [52, 92], up: 220 },
+        { label: '不算远', px: [98, 138], up: 700 },
+        { label: '有点远', px: [144, 184], up: 2000 },
+        { label: '挺远的', px: [190, 226], up: 8000 },
+        { label: '很远', px: [232, 252], up: 30000 },
+        { label: '相隔很远', px: [248, 262], up: Infinity }
     ];
 
-    function rollBand() {
-        const total = DIST_BANDS.reduce((s, b) => s + b.weight, 0);
-        let r = Math.random() * total;
-        for (const b of DIST_BANDS) {
-            r -= b.weight;
-            if (r <= 0) return b;
-        }
-        return DIST_BANDS[1];
+    /* 对数尺度完全随机：从几米到几千公里都可能，近距离和远距离都覆盖，不封顶 */
+    function randomMeters() {
+        const lo = Math.log10(5), hi = Math.log10(9999 * 1000);
+        return Math.pow(10, lo + Math.random() * (hi - lo));
+    }
+
+    function bandFor(m) {
+        for (const b of DIST_BANDS) if (m <= b.up) return b;
+        return DIST_BANDS[DIST_BANDS.length - 1];
     }
 
     function fmtMeters(m) {
-        return m < 1000 ? '约 ' + Math.round(m / 10) * 10 + ' 米' : '约 ' + (m / 1000).toFixed(1) + ' 公里';
+        if (m < 1000) return '约 ' + Math.round(m / 10) * 10 + ' 米';
+        const km = m / 1000;
+        return km >= 100 ? '约 ' + Math.round(km) + ' 公里' : '约 ' + km.toFixed(1) + ' 公里';
     }
 
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
     function buildMap() {
-        const band = rollBand();
+        const meters = randomMeters();
+        const band = bandFor(meters);
         const d = rnd(band.px[0], band.px[1]);
-        const meters = rnd(band.m[0], band.m[1]);
 
         const me = { x: rnd(96, 204), y: rnd(104, 196) };
         const ang = rnd(0, Math.PI * 2);

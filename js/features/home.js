@@ -25,7 +25,7 @@
         { key: 'calendar', icon: 'fa-calendar-days', label: '日历', action: () => triggerLegacy('mood-function') },
         { key: 'farm', icon: 'fa-tractor', label: '农场', action: () => personGate('farm', () => openFarm()) },
         { key: 'shop', icon: 'fa-store', label: '商城', action: () => openShop() },
-        { key: 'mailbox', icon: 'fa-at', label: '邮箱', action: () => openMailbox() },
+        { key: 'mailbox', icon: 'fa-at', label: '留言', action: () => openMailbox() },
         { key: 'treasure', icon: 'fa-gem', label: '宝贝', action: () => openTreasure() },
         { key: 'favorites', icon: 'fa-bookmark', label: '收藏', action: () => openFavorites() },
         { key: 'replylib', icon: 'fa-comments', label: '回复库', action: () => openReplyLibrary() },
@@ -33,6 +33,7 @@
         { key: 'period', icon: 'fa-droplet', label: '经期', action: () => openTool('openPeriod') },
         { key: 'survey', icon: 'fa-clipboard-list', label: '问卷', action: () => openSurvey() },
         { key: 'typewriter', icon: 'fa-keyboard', label: '打字机', action: () => openTypewriter() },
+        { key: 'word', icon: 'fa-book-open', label: '单词', action: () => openWord() },
         { key: 'fish', icon: 'fa-mug-hot', label: '摸鱼', action: () => personGate('fish', () => openHisApp('fish')) },
         { key: 'prob', icon: 'fa-sliders', label: '概率', action: () => personGate('prob', () => openHisApp('prob')) },
         { key: 'timegap', icon: 'fa-clock', label: '时差', action: () => openTimeGap() },
@@ -959,11 +960,19 @@
         }
     }
 
+    function openWord() {
+        if (window.WordRoom && typeof window.WordRoom.open === 'function') {
+            window.WordRoom.open();
+        } else {
+            showNotification('单词本还没加载好', 'warning', 2200);
+        }
+    }
+
     function openMailbox() {
         if (window.Mailbox && typeof window.Mailbox.open === 'function') {
             window.Mailbox.open();
         } else {
-            showNotification('邮箱还没加载好', 'warning', 2200);
+            showNotification('留言箱还没加载好', 'warning', 2200);
         }
     }
 

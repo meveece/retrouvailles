@@ -328,7 +328,7 @@
             fromName: partnerName(),
             fromAddr: '',
             toName: myName(),
-            subject: '无题',
+            subject: '',
             body: '',
             time: Date.now(),
             unread: true,
@@ -367,8 +367,8 @@
         S.lastGen = Date.now();
         save();
         if (!silent) {
-            sysMsg(`「${m.fromName}」给你寄了一封邮件：${m.subject || '无题'}`);
-            toast('邮箱里有新邮件');
+            sysMsg(`「${m.fromName}」给你留了言`);
+            toast('留言箱里有新留言');
         }
         if (screen && !screen.classList.contains('mb-hidden')) render();
         return m;
@@ -420,8 +420,8 @@
         screen.innerHTML = `
             <div class="mb-head">
                 <button class="mb-back" id="mb-back"><i class="fas fa-chevron-left"></i></button>
-                <div class="mb-title" id="mb-title">邮箱</div>
-                <button class="mb-add mb-write-btn" id="mb-write" title="写邮件"><i class="fas fa-pen"></i></button>
+                <div class="mb-title" id="mb-title">留言</div>
+                <button class="mb-add mb-write-btn" id="mb-write" title="写留言"><i class="fas fa-pen"></i></button>
                 <button class="mb-add" id="mb-add"><i class="fas fa-plus"></i></button>
             </div>
             <div class="mb-boxes" id="mb-boxes"></div>
@@ -441,12 +441,10 @@
             </div>
             <div class="mb-mask mb-hidden" id="mb-comp">
                 <div class="mb-dialog mb-comp-dialog">
-                    <div class="mb-dialog-title">写邮件</div>
+                    <div class="mb-dialog-title">写留言</div>
                     <div class="mb-comp-label">写给谁</div>
                     <div class="mb-comp-to" id="mb-comp-to"></div>
-                    <div class="mb-comp-label">标题</div>
-                    <input class="mb-input" id="mb-comp-subject" type="text" maxlength="28" placeholder="想说什么">
-                    <div class="mb-comp-label">正文</div>
+                    <div class="mb-comp-label">想说的话</div>
                     <textarea class="mb-textarea mb-comp-body" id="mb-comp-body" rows="5" placeholder="写几句话给他"></textarea>
                     <div class="mb-dialog-btns">
                         <button class="mb-dialog-cancel" id="mb-comp-cancel">算了</button>
@@ -457,7 +455,7 @@
             <div class="mb-mask mb-hidden" id="mb-del">
                 <div class="mb-dialog">
                     <div class="mb-dialog-title" id="mb-del-title">删掉这个邮箱？</div>
-                    <div class="mb-del-sub" id="mb-del-sub">里面的邮件会一起删掉</div>
+                    <div class="mb-del-sub" id="mb-del-sub">里面的留言会一起删掉</div>
                     <div class="mb-dialog-btns">
                         <button class="mb-dialog-cancel" id="mb-del-cancel">算了</button>
                         <button class="mb-dialog-ok" id="mb-del-ok">删掉</button>
@@ -591,9 +589,8 @@
                         ${m.kind === 'bill' ? '<span class="mb-tag">账单</span>' : ''}
                         <em>${fmtTime(m.time)}</em>
                     </div>
-                    <div class="mb-row-sub">${m.subject || "无题"}</div>
                     <div class="mb-row-abs">${esc(stripMark(m.body).replace(/\n/g, ' ').slice(0, 34))}</div>
-                </button>`).join('') : '<div class="mb-empty">这个邮箱还没有邮件</div>'}`;
+                </button>`).join('') : '<div class="mb-empty">这里还没有留言</div>'}`;
     }
 
     /* 列表原来滚到哪，回来还回哪；换到详情一律从头看 */
@@ -648,7 +645,6 @@
         if (!m) { backToList(); return; }
         viewEl.innerHTML = `
             <div class="mb-detail">
-                <div class="mb-detail-sub">${m.subject || "无题"}</div>
                 <div class="mb-detail-meta">
                     <span>${esc(fromNameOf(m))} &lt;${m.fromAddr || '—'}&gt;</span>
                     <em>${new Date(m.time).toLocaleString('zh-CN')}</em>
@@ -713,13 +709,13 @@
                 fromName: myName(),
                 fromAddr: fromMe.fromAddr,
                 toName: target.name.replace(/的邮箱$/, ''),
-                subject: 'Re: ' + (m.subject || '无题'),
+                subject: '',
                 body: text,
                 kind: 'mail',
                 replyOf: m.id
             });
         }
-        sysMsg(`你给「${m.fromName}」回了邮件：${m.subject || "无题"}`);
+        sysMsg(`你给「${m.fromName}」回了留言`);
         render();
 
         if (Math.random() < (typeof window.prob === 'function' ? window.prob('mailBack', CFG.replyBackChance) : CFG.replyBackChance)) {
@@ -729,7 +725,7 @@
                 fromName: m.fromName,
                 fromAddr: m.fromAddr || '',
                 fromBoxId: (senderBoxOf(m) || {}).id || null,
-                subject: 'Re: ' + (m.subject || '无题'),
+                subject: '',
                 body: CARD_MARK + cardLine(),
                 dueAt: Date.now() + delay
             });
@@ -792,12 +788,12 @@
                 fromAddr: it.fromAddr || '',
                 fromBoxId: it.fromBoxId || null,
                 toName: myName(),
-                subject: it.subject || 'Re: 来信',
+                subject: it.subject || '',
                 body: it.body || '',
                 kind: 'mail'
             });
             if (screen && !screen.classList.contains('mb-hidden')) render();
-            sysMsg(`「${back.fromName}」回了你的邮件`);
+            sysMsg(`「${back.fromName}」给你回了留言`);
             arrived++;
         });
         savePending(rest);
@@ -832,7 +828,7 @@
         const b = boxOf(id);
         if (!b) return;
         if (b.owner === 'me') { toast('自己的邮箱删不掉'); return; }
-        openDelDialog('删掉这个邮箱？', `「${b.name.replace(/的邮箱$/, '')}」会连同里面的 ${mailsOf(id).length} 封邮件一起删掉`, id, '');
+        openDelDialog('删掉这个留言箱？', `「${b.name.replace(/的邮箱$/, '')}」会连同里面的 ${mailsOf(id).length} 条留言一起删掉`, id, '');
     }
 
     /* 删单封邮件 */
@@ -840,8 +836,8 @@
         load();
         const m = S.mails.find(x => x.id === id);
         if (!m) return;
-        const sub = String(m.subject || '这封邮件').slice(0, 18);
-        openDelDialog('删掉这封邮件？', `「${sub}」删掉就找不回来了`, '', id);
+        const sub = String(stripMark(m.body) || '这条留言').slice(0, 18);
+        openDelDialog('删掉这条留言？', `「${sub}」删掉就找不回来了`, '', id);
     }
 
     function closeDel() {
@@ -913,9 +909,7 @@
         load();
         build();
         renderCompTo();
-        const s = screen.querySelector('#mb-comp-subject');
         const b = screen.querySelector('#mb-comp-body');
-        if (s) s.value = '';
         if (b) { b.value = ''; b.style.height = ''; }
         growComp();
         screen.querySelector('#mb-comp').classList.remove('mb-hidden');
@@ -930,9 +924,8 @@
 
     function sendNew() {
         load();
-        const subj = String(screen.querySelector('#mb-comp-subject').value || '').trim();
         const body = String(screen.querySelector('#mb-comp-body').value || '').trim();
-        if (!body) { toast('正文写两句'); return; }
+        if (!body) { toast('写两句再说'); return; }
         const box = boxOf(compTo) || taBoxes()[0];
         if (!box) { toast('没有可以寄的邮箱'); return; }
         const me = S.boxes.find(b => b.id === 'me') || {};
@@ -942,7 +935,7 @@
             fromName: myName(),
             fromAddr: me.addr || 'me@chuanxun.mail',
             toName: toName,
-            subject: subj || '无题',
+            subject: '',
             body: body,
             kind: 'mail',
             unread: false
@@ -952,10 +945,10 @@
         view = 'list';
         openMailId = null;
         render();
-        sysMsg(`你给「${toName}」寄了一封邮件：${subj || '无题'}`);
+        sysMsg(`你给「${toName}」留了言`);
         toast('寄出去了');
         try {
-            if (window.Treasure) window.Treasure.offer({ kind: 'letter', title: '一封邮件 · ' + (subj || '无题'), text: body });
+            if (window.Treasure) window.Treasure.offer({ kind: 'letter', title: '一封留言 · ' + toName, text: body });
         } catch (e) { }
 
         if (Math.random() < (typeof window.prob === 'function' ? window.prob('mailNew', CFG.newReplyChance) : CFG.newReplyChance)) {
@@ -968,12 +961,12 @@
                     fromName: toName,
                     fromAddr: box.addr,
                     toName: myName(),
-                    subject: 'Re: ' + (subj || '无题'),
+                    subject: '',
                     body: cardLine(),
                     kind: 'mail'
                 });
                 if (screen && !screen.classList.contains('mb-hidden')) render();
-                sysMsg(`「${back.fromName}」回了你的邮件`);
+                sysMsg(`「${back.fromName}」给你回了留言`);
                 toast('有一封回信');
             }, delay);
         }

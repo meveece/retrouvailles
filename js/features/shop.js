@@ -89,25 +89,27 @@
         try {
             const raw = localStorage.getItem(storeKey());
             const o = raw ? JSON.parse(raw) : null;
-            if (Array.isArray(o)) { S = { orders: o, custom: [], cart: [] }; return S; }
+            if (Array.isArray(o)) { S = { orders: o, custom: [], cart: [], hidden: [] }; return S; }
             if (o && Array.isArray(o.orders)) {
                 S = {
                     orders: o.orders,
                     custom: Array.isArray(o.custom) ? o.custom : [],
-                    cart: Array.isArray(o.cart) ? o.cart : []
+                    cart: Array.isArray(o.cart) ? o.cart : [],
+                    hidden: Array.isArray(o.hidden) ? o.hidden : []
                 };
                 return S;
             }
         } catch (e) { }
-        S = { orders: [], custom: [], cart: [] };
+        S = { orders: [], custom: [], cart: [], hidden: [] };
         return S;
     }
 
     function allGoods() {
         load();
+        const hidden = S.hidden || [];
         return GOODS.concat(S.custom.map(c => ({
             id: c.id, name: c.name, price: c.price, img: c.img, emoji: '', cat: '自定'
-        })));
+        }))).filter(g => !hidden.includes(g.id));
     }
 
     function findGoods(id) {
@@ -285,6 +287,21 @@
         toast('把「' + name + '」从货架上拿下来了');
     }
 
+    /* 商品删除：自定义直接拿掉；内置商品记进隐藏列表，下次不再出现在货架 */
+    function delGoods(id) {
+        load();
+        const isCustom = S.custom.some(c => c.id === id);
+        if (isCustom) { delCustom(id); return; }
+        const g = GOODS.find(x => x.id === id);
+        if (!g) return;
+        if (!(S.hidden || []).includes(id)) { S.hidden = S.hidden || []; S.hidden.push(id); }
+        S.cart = S.cart.filter(c => c.id !== id);
+        save();
+        closeSheet();
+        render();
+        toast('把「' + g.name + '」从货架上拿下来了');
+    }
+
     /* 最近买的：长按删除 */
     let orderHoldTimer = null;
     let orderHoldFired = false;
@@ -414,9 +431,11 @@
             <div class="sh-sheet-foot">
                 <button class="sh-cart-add" id="sh-cart-add"><i class="fas fa-bag-shopping"></i>加入购物车</button>
                 <button class="sh-cancel" id="sh-cancel">再想想</button>
-            </div>`;
+            </div>
+            <button class="sh-remove" id="sh-remove"><i class="fas fa-trash-alt"></i>从货架删除</button>`;
         screen.querySelector('#sh-mask').classList.remove('sh-hidden');
         sheetEl.querySelector('#sh-cancel').addEventListener('click', closeSheet);
+        sheetEl.querySelector('#sh-remove').addEventListener('click', () => delGoods(cur.id));
         sheetEl.querySelector('#sh-cart-add').addEventListener('click', () => {
             addCart(cur);
             closeSheet();
@@ -868,7 +887,8 @@
     /* 挑一件他买得起的东西：有时候他根本不看价签，有时候专挑便宜档 */
     function pickAffordable() {
         const b = bal();
-        const pool = GOODS.filter(g => g.price <= b.ta);
+        const hidden = (S && S.hidden) || [];
+        const pool = GOODS.filter(g => g.price <= b.ta && !hidden.includes(g.id));
         if (!pool.length) return null;
         const noPrice = typeof window.prob === 'function' ? window.prob('shopNoPrice', 0.18) : 0.18;
         if (Math.random() < noPrice) {

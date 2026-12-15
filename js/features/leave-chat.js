@@ -102,6 +102,12 @@
         box.classList.toggle('is-away', !!away);
     }
 
+    /* 在线只归位红点，不覆盖头像下显示的回复库状态（在发呆 / 刚洗完澡…） */
+    function markOnline() {
+        const box = document.getElementById('partner-status');
+        if (box) box.classList.remove('is-away');
+    }
+
     function isAwayNow() {
         const box = document.getElementById('partner-status');
         return !!(box && box.classList.contains('is-away'));
@@ -120,7 +126,7 @@
         const st = getState();
         const wasAway = isAwayNow() || !!Number(st.taAwayAt || 0);
         if (st.taAwayAt) { st.taAwayAt = 0; saveState(st); }
-        setPartnerStatus('在线', false);
+        markOnline();
         if (announce && wasAway) announceOnline();
     }
 
@@ -133,7 +139,7 @@
         if (at) { goOnline(true); return; }
         /* 存档已经空了但点还是红的（被别处画过）→ 归位，并补一条上线提示 */
         if (isAwayNow()) { goOnline(true); return; }
-        setPartnerStatus('在线', false);
+        markOnline();
     }
 
     /* ---------- 我退出 ---------- */
@@ -261,7 +267,7 @@
         sayOnline: function () {
             const st = getState();
             if (st.taAwayAt) { st.taAwayAt = 0; saveState(st); }
-            setPartnerStatus('在线', false);
+            markOnline();
             announceOnline();
         }
     };

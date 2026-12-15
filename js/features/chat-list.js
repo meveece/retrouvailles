@@ -130,6 +130,8 @@
                     const last = msgs[msgs.length - 1];
                     rec.last = lastPreview(msgs);
                     if (last.timestamp) rec.time = last.timestamp;
+                    /* 未读：对方发来、还没进过这个会话看的消息 */
+                    rec.unread = msgs.filter(m => m && m.unread && m.sender && m.sender !== 'user' && m.type !== 'system').length;
                 }
             } catch (e) {
                 console.warn('[chatlist] 读取会话失败', s.id, e);
@@ -213,9 +215,10 @@
 
         body.innerHTML = items.map(it => {
             const av = it.avatar ? `<img src="${esc(it.avatar)}" alt="">` : `<i class="fas ${it.isGroup ? 'fa-users' : 'fa-user'}"></i>`;
+            const dot = it.unread > 0 ? `<span class="cl-dot">${it.unread > 99 ? '99+' : it.unread}</span>` : '';
             return `
             <div class="cl-item ${it.mine ? 'active' : ''}" data-id="${esc(it.id)}">
-                <div class="cl-avatar">${av}</div>
+                <div class="cl-avatar">${av}${dot}</div>
                 <div class="cl-main">
                     <div class="cl-row">
                         <span class="cl-name">${esc(it.name)}${it.mine ? '<em class="cl-badge">当前</em>' : ''}</span>
@@ -288,12 +291,12 @@
             try { window.__skipBackupOnce = true; } catch (e) { }
 
             if (typeof saveData === 'function') {
-                /* 别为了「一定存好」卡在这里：给 350ms，超时就先走，
-                   写盘本来就有节流，晚一点落盘也不会丢（reload 前浏览器会冲掉内存里的旧值） */
+                /* 只等一小段让写入启动，超时就先走：别为了「一定存好」卡在过渡层后面。
+                   reload 前的 pagehide 还会跑一次紧急备份兜底，晚一点落盘也不会丢 */
                 try {
                     await Promise.race([
                         Promise.resolve(saveData()).catch(() => { }),
-                        new Promise(r => setTimeout(r, 350))
+                        new Promise(r => setTimeout(r, 120))
                     ]);
                 } catch (e) { console.warn('[chatlist] 保存当前会话失败', e); }
             }
