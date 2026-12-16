@@ -112,7 +112,7 @@
                     if (gs && gs.enabled) {
                         rec.isGroup = true;
                         const cnt = (gs.members || []).length;
-                        rec.name = (st && st.partnerName ? st.partnerName : s.name) + (cnt ? `（${cnt + 2}人）` : '');
+                        rec.name = (st && st.partnerName ? st.partnerName : s.name) + (cnt ? `（${cnt + 1}人）` : '');
                     }
                 }
 

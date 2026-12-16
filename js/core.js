@@ -1216,8 +1216,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     }
 
     const groupMember = (msg.sender !== 'user')
-        ? ((window.GroupRoles && typeof window.GroupRoles.memberOfMessage === 'function' ? window.GroupRoles.memberOfMessage(msg) : null)
-            || (typeof getGroupMemberForMessage === 'function' ? getGroupMemberForMessage(msg.id) : null))
+        ? ((window.GroupRoles && typeof window.GroupRoles.memberOfMessage === 'function' ? window.GroupRoles.memberOfMessage(msg) : null))
         : null;
 
     if (settings.inChatAvatarEnabled) {
@@ -1284,7 +1283,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         )
             .replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
         messageHTML = (typeof window.buildRecalledHTML === 'function')
-            ? window.buildRecalledHTML(_recallWho, msg.text || '')
+            ? window.buildRecalledHTML(_recallWho, msg.text || '', msg.image || '')
             : `<div class="msg-recalled">「${_recallWho}」撤回了一条消息</div>`;
     } else if (_pay) {
         const _esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1656,8 +1655,7 @@ const addMessage = (message) => {
     let lastSenderRef = { current: null };
     if (prevMsg) {
         const prevGroupMember = (prevMsg.sender !== 'user')
-            ? ((window.GroupRoles && typeof window.GroupRoles.memberOfMessage === 'function' ? window.GroupRoles.memberOfMessage(prevMsg) : null)
-                || (typeof getGroupMemberForMessage === 'function' ? getGroupMemberForMessage(prevMsg.id) : null))
+            ? ((window.GroupRoles && typeof window.GroupRoles.memberOfMessage === 'function' ? window.GroupRoles.memberOfMessage(prevMsg) : null))
             : null;
         lastSenderRef.current = prevGroupMember ? ('group_' + prevGroupMember.name) : prevMsg.sender;
     }
@@ -1893,8 +1891,15 @@ if (!isBatchMode && type === 'normal') {
             }
             if (DOMElements.chatContainer) DOMElements.chatContainer.scrollTop = DOMElements.chatContainer.scrollHeight;
         }
+        /* 先把这条待回复记进存档：万一切换会话整页刷新、内存定时器被清，
+           后台巡检会把到期的欠消息补回本对话，对方不会说一半就停 */
+        var _prId = null;
+        if (window.PendingReplies) {
+            _prId = window.PendingReplies.arm(randomDelay, { name: settings.partnerName || '', count: 1 });
+        }
         window._pendingReplyTimer = setTimeout(() => {
             window._pendingReplyTimer = null;
+            if (window.PendingReplies) window.PendingReplies.clear(SESSION_ID, _prId);
             simulateReply();
         }, randomDelay);
     }
@@ -2322,8 +2327,13 @@ if (Math.random() < (typeof window.prob === 'function' ? window.prob('chatPoke',
                 if (settings.typingIndicatorEnabled) { try { window.showPartnerTyping(); } catch (e) { } }
                 var delayRange = settings.replyDelayMax - settings.replyDelayMin;
                 var randomDelay = settings.replyDelayMin + Math.random() * delayRange + (Number(extraDelay) || 0);
+                var _prId2 = null;
+                if (window.PendingReplies) {
+                    _prId2 = window.PendingReplies.arm(randomDelay, { name: settings.partnerName || '', count: 1 });
+                }
                 window._pendingReplyTimer = setTimeout(function () {
                     window._pendingReplyTimer = null;
+                    if (window.PendingReplies) window.PendingReplies.clear(SESSION_ID, _prId2);
                     try { window.simulateReply(); } catch (e) { }
                 }, randomDelay);
             } catch (e) { }

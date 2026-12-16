@@ -68,16 +68,21 @@
 
     /* ---------------- 一、撤回 ---------------- */
     /* ---------------- 撤回后的「看原文」 ---------------- */
-    function buildRecalledHTML(who, origin) {
+    function buildRecalledHTML(who, origin, image) {
         const text = origin == null ? '' : String(origin);
         const has = text.trim() !== '';
-        return `<div class="msg-recalled" data-origin="${esc(has ? text : '')}">`
-            + `<span class="msg-recalled-line">「${esc(who)}」撤回了一条消息</span>`
-            + (has
-                ? `<em class="msg-recalled-tip">点一下看看撤回了什么</em>`
-                + `<span class="msg-recalled-origin">${esc(text)}</span>`
-                : '')
-            + `</div>`;
+        const img = image ? String(image) : '';
+        let html = `<div class="msg-recalled" data-origin="${esc(has ? text : '')}"${img ? ` data-img="${esc(img)}"` : ''}>`
+            + `<span class="msg-recalled-line">「${esc(who)}」撤回了一条消息</span>`;
+        if (img) {
+            html += `<img class="msg-recalled-img" src="${esc(img)}" alt="撤回图片" loading="lazy">`;
+        }
+        if (has) {
+            html += `<em class="msg-recalled-tip">点一下看看撤回了什么</em>`
+                + `<span class="msg-recalled-origin">${esc(text)}</span>`;
+        }
+        html += `</div>`;
+        return html;
     }
 
     /* 红包 / 转账 / 礼物是打出去就落地的，不能撤回 */
@@ -100,7 +105,7 @@
             const bubble = w.querySelector('.message');
             if (bubble) {
                 bubble.className = `message message-${msg.sender === 'user' ? 'sent' : 'received'} message-recalled`;
-                bubble.innerHTML = buildRecalledHTML(speakNameOf(msg), msg.text || '');
+                bubble.innerHTML = buildRecalledHTML(speakNameOf(msg), msg.text || '', msg.image || '');
             }
             w.querySelectorAll('.reply-btn, .favorite-action-btn').forEach(b => b.remove());
         }
@@ -200,8 +205,15 @@
         if (started) return;
         started = true;
 
-        // 点一下撤回行 → 展开 / 收起撤回的内容
+        // 点一下撤回行 → 展开 / 收起撤回的内容；点缩略图 → 放大看原图
         document.addEventListener('click', (e) => {
+            const img = e.target && e.target.closest ? e.target.closest('.msg-recalled-img') : null;
+            if (img) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof viewImage === 'function') viewImage(img.src);
+                return;
+            }
             const row = e.target && e.target.closest ? e.target.closest('.msg-recalled') : null;
             if (!row || !row.dataset.origin) return;
             row.classList.toggle('open');

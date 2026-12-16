@@ -53,7 +53,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="tw-foot">轻点纸 · 换一张</div>
+                <div class="tw-foot">
+                    <button class="tw-type-btn" id="tw-type-btn">开始打字</button>
+                    <div class="tw-foot-hint">轻点纸 · 换一张</div>
+                </div>
             </div>`;
         document.body.appendChild(sheet);
 
@@ -175,12 +178,27 @@
         running = true;
         resetPaper();
         timer = setTimeout(step, 1300 + Math.random() * 1000);
+        syncBtn();
     }
 
     function stop() {
         running = false;
         if (timer) { clearTimeout(timer); timer = null; }
         if (keyTimer) { clearTimeout(keyTimer); keyTimer = null; }
+        syncBtn();
+    }
+
+    /* ---------- 触发按钮文案 ---------- */
+    function syncBtn() {
+        const btn = document.getElementById('tw-type-btn');
+        if (!btn) return;
+        btn.textContent = running ? '停一下' : '开始打字';
+        btn.classList.toggle('is-on', running);
+    }
+
+    function toggleType() {
+        if (running) stop();
+        else start();
     }
 
     /* ---------- 开关 ---------- */
@@ -188,10 +206,12 @@
         if (bound) return;
         bound = true;
         document.getElementById('tw-close').addEventListener('click', close);
+        document.getElementById('tw-type-btn').addEventListener('click', toggleType);
         sheet.addEventListener('click', (e) => { if (e.target === sheet) close(); });
         paper.addEventListener('click', () => {
             resetPaper();
             if (running) { stop(); start(); }
+            syncBtn();
         });
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && sheet && !sheet.classList.contains('tw-hidden')) close();
@@ -202,7 +222,10 @@
         build();
         bind();
         sheet.classList.remove('tw-hidden');
-        start();
+        /* 打开先不自动敲，点一下「开始打字」对方才打 */
+        stop();
+        resetPaper();
+        syncBtn();
     }
 
     function close() {

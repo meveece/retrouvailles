@@ -53,12 +53,53 @@
         if (got >= Number(sp.count || 0) || sumOf(sp) >= round2(sp.total)) sp.state = 'done';
     }
 
+    /* 红包拆开后附带一张表情包：贴纸库优先，空了回退自定义 emoji */
+    function stickerPool() {
+        try { if (Array.isArray(stickerLibrary) && stickerLibrary.length) return stickerLibrary; } catch (e) { }
+        return [];
+    }
+    function emojiPool() {
+        try { if (Array.isArray(customEmojis) && customEmojis.length) return customEmojis; } catch (e) { }
+        return [];
+    }
+    function maybeSendSticker(sp) {
+        if (!sp || sp._stickerSent) return;
+        if (!(sp.grabs && sp.grabs.length)) return;
+        sp._stickerSent = true;
+        const from = sp.from || (members()[0] && members()[0].name) || '他';
+        const fromSid = sp.fromSid || null;
+        const base = {
+            id: Date.now() + Math.random(),
+            sender: from,
+            timestamp: new Date(),
+            status: 'received',
+            favorited: false,
+            note: null,
+            groupSid: fromSid,
+            groupName: from,
+            type: 'normal'
+        };
+        const pool = stickerPool();
+        if (pool.length) {
+            const src = pool[Math.floor(Math.random() * pool.length)];
+            addMessage(Object.assign({}, base, { text: '', image: src, sticker: true }));
+        } else {
+            const ep = emojiPool();
+            if (ep.length) {
+                const em = ep[Math.floor(Math.random() * ep.length)];
+                addMessage(Object.assign({}, base, { text: em, image: null }));
+            }
+        }
+    }
+
     /* ---------- 我这边：点抢 ---------- */
     function grab(msgId) {
         const msg = findMsg(msgId);
         if (!msg || !msg.special || msg.special.kind !== 'grouprp') return;
         const sp = msg.special;
         if (sp.state !== 'pending') return;
+        /* 自己发的红包不能抢自己：mine 标记或发红包者就是我 */
+        if (sp.mine || sp.from === myName()) return;
         if ((sp.grabs || []).some(g => g.mine)) return;
         const leftCount = Number(sp.count || 0) - (sp.grabs || []).length;
         const left = round2(Number(sp.total || 0) - sumOf(sp));
@@ -71,6 +112,7 @@
         sp.grabs = sp.grabs || [];
         sp.grabs.push({ name: myName(), amount: amt, mine: true, at: Date.now() });
         finishIfDone(sp);
+        maybeSendSticker(sp);
         try {
             if (window.WalletFeature && window.WalletFeature.adjust) window.WalletFeature.adjust('me', amt);
         } catch (e) { }
@@ -98,7 +140,15 @@
             const leftCount = Number(sp.count || 0) - grabs.length;
             const left = round2(Number(sp.total || 0) - sumOf(sp));
             const got = new Set(grabs.map(g => g.name));
-            const pool = members().filter(x => x.name !== myName() && !got.has(x.name));
+            const fromName = sp.from || '';
+            const fromSid = String(sp.fromSid || '');
+            /* 发红包的人自己不能抢自己发的红包：排除我自己和发红包者本人 */
+            const pool = members().filter(x =>
+                x.name !== myName() &&
+                !got.has(x.name) &&
+                x.name !== fromName &&
+                String(x.sid || '') !== fromSid
+            );
 
             if (sp.state !== 'pending' || leftCount <= 0 || left <= 0 || !pool.length) {
                 finishIfDone(sp);
@@ -111,6 +161,7 @@
             const amt = drawAmount(Math.max(0.01, left), leftCount);
             grabs.push({ name: who.name, amount: amt, mine: false, at: Date.now() });
             finishIfDone(sp);
+            maybeSendSticker(sp);
             refresh();
             delay = 2600 + Math.random() * 6200;
             setTimeout(step, delay);
@@ -289,6 +340,7 @@
             m2.special.grabs = m2.special.grabs || [];
             m2.special.grabs.push({ name: name, amount: amt, mine: false, at: Date.now() });
             m2.special.state = 'done';
+            maybeSendSticker(m2.special);
             refresh();
         }, 3000 + Math.random() * 5000);
         return true;

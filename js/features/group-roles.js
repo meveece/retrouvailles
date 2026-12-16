@@ -130,6 +130,10 @@
         if (msg.groupName) {
             for (var j = 0; j < list.length; j++) if (list[j].name === msg.groupName) return list[j];
         }
+        /* 兜底：sender 本身存的就是成员名，老消息 / 字段缺失时按名字再认一次 */
+        if (msg.sender) {
+            for (var k = 0; k < list.length; k++) if (list[k].name === msg.sender) return list[k];
+        }
         return null;
     }
 

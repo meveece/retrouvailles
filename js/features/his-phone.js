@@ -751,7 +751,7 @@
             }
             const v = (window.ExtraLib ? window.ExtraLib.prob(p.k, p.d) : p.d);
             const custom = (() => {
-                try { return !!(settings.prob && settings.prob[p.k] != null); } catch (e) { return false; }
+                try { return v !== p.d; } catch (e) { return false; }
             })();
             html += `<div class="hp-prob-row">
                 <span class="hp-prob-main">

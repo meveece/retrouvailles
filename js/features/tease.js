@@ -26,7 +26,7 @@
         warnLockSeconds: 30
     };
     if (window.BindProb) window.BindProb(CFG, {
-        warnChance: 'lockChance',
+        warnChance: 'teaseWarn',
         hitBackChance: 'teaseHitBack',
         cleanAgreeChance: 'teaseCleanAgree',
         softChance: 'teaseSoft',
@@ -34,7 +34,7 @@
         meDodgeChance: 'teaseMeDodge',
         warnIgnoreAngry: 'teaseIgnoreAngry',
         warnIgnoreCountdown: 'teaseWarnCountdown',
-        warnLockChance: 'lockChance'
+        warnLockChance: 'teaseWarnLock'
     });
 
     function esc(s) {

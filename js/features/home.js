@@ -815,7 +815,7 @@
             <div class="hs-inner">
                 <div class="hs-statusbar">
                     <span id="hs-clock">--:--</span>
-                    <span class="hs-sb-mid">传 讯</span>
+                    <span class="hs-sb-mid">重 逢</span>
                     <span class="hs-sb-right">
                         <span id="hs-date-label"></span>
                         <button id="hs-switch-btn" title="主页显示谁"><i class="fas fa-bars"></i></button>
