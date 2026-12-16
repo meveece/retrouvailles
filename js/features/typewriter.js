@@ -173,11 +173,27 @@
         timer = setTimeout(step, delay);
     }
 
+    function hasPaper() {
+        return lineCount > 0 || (curLine && curLine.childNodes.length > 0);
+    }
+
+    function kick() {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(step, 300 + Math.random() * 600);
+    }
+
     function start() {
         stop();
         running = true;
         resetPaper();
-        timer = setTimeout(step, 1300 + Math.random() * 1000);
+        kick();
+        syncBtn();
+    }
+
+    /* 接着当前这张纸继续打，不清空已有内容 */
+    function resume() {
+        running = true;
+        kick();
         syncBtn();
     }
 
@@ -192,12 +208,15 @@
     function syncBtn() {
         const btn = document.getElementById('tw-type-btn');
         if (!btn) return;
-        btn.textContent = running ? '停一下' : '开始打字';
+        if (running) btn.textContent = '停一下';
+        else if (hasPaper()) btn.textContent = '继续';
+        else btn.textContent = '开始打字';
         btn.classList.toggle('is-on', running);
     }
 
     function toggleType() {
         if (running) stop();
+        else if (hasPaper()) resume();
         else start();
     }
 
@@ -210,7 +229,7 @@
         sheet.addEventListener('click', (e) => { if (e.target === sheet) close(); });
         paper.addEventListener('click', () => {
             resetPaper();
-            if (running) { stop(); start(); }
+            if (running) kick();
             syncBtn();
         });
         document.addEventListener('keydown', (e) => {

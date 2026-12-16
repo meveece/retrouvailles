@@ -660,6 +660,11 @@
     box-shadow: none !important;
 }
 
+.msg-missed {
+    opacity: 0.62;
+    border: 1px dashed rgba(160, 120, 116, 0.38) !important;
+}
+
 .msg-recalled {
     font-size: 11px;
     font-style: italic;
