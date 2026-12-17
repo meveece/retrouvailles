@@ -1301,9 +1301,12 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
             ? (msg.sender === 'user' ? '等对方领取' : '待你处理')
             : (_ps === 'returned' ? '已退还' : '已收下');
         const _canAnswer = (_ps === 'pending' && msg.sender !== 'user' && typeof window.PayFlow === 'object');
+        const _sticker = (_pay.stickerSrc || _pay.stickerEmoji)
+            ? `<div class="pay-sticker">${_pay.stickerSrc ? `<img src="${_esc(_pay.stickerSrc)}" alt="表情">` : `<span>${_esc(_pay.stickerEmoji)}</span>`}</div>`
+            : '';
         messageHTML = `<div class="pay-card ${_isRp ? 'pay-rp' : 'pay-tr'} ${_ps === 'returned' ? 'pay-returned' : ''}">
             <span class="pay-icon"><i class="fas ${_isRp ? 'fa-gift' : 'fa-yen-sign'}"></i></span>
-            <span class="pay-body"><b>¥${_amt}</b><em>${_memo}${_toName ? ' · 转给 ' + _toName : ''}</em></span>
+            <span class="pay-body"><b>¥${_amt}</b><em>${_memo}${_toName ? ' · 转给 ' + _toName : ''}</em>${_sticker}</span>
             <span class="pay-tag">${_isRp ? '红包' : '转账'}<em class="pay-state">${_stateChip}</em></span>
         </div>${_canAnswer ? `<div class="pay-acts">
             <button class="pay-act yes" data-pay-act="accept" data-pay-id="${_esc(String(msg.id))}">收下</button>
@@ -1324,6 +1327,9 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
             ? _grabs.reduce((a, b) => (Number(b.amount) > Number(a.amount) ? b : a))
             : null;
         const _rows = _grabs.map(g => `<div class="grp-rp-row${g.mine ? ' is-me' : ''}"><span>${_rEsc(g.name)}</span><b>¥${Number(g.amount || 0).toFixed(2)}</b></div>`).join('');
+        const _gsticker = (_rp.stickerSrc || _rp.stickerEmoji)
+            ? `<div class="grp-rp-sticker">${_rp.stickerSrc ? `<img src="${_rEsc(_rp.stickerSrc)}" alt="表情">` : `<span>${_rEsc(_rp.stickerEmoji)}</span>`}</div>`
+            : '';
         let _foot = '';
         if (_own) {
             if (_to) {
@@ -1346,6 +1352,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
                 <span class="grp-rp-txt"><b>${_rEsc(_rp.from || '他')} ${_to ? ('给 ' + _rEsc(_to) + ' 的红包') : '发的红包'}</b><em>${_rEsc(_rp.memo || '恭喜发财，大吉大利')}</em></span>
             </div>
             <div class="grp-rp-amt">¥${Number(_rp.total || 0).toFixed(2)}<i>${_grabs.length}/${_cnt} 已抢</i></div>
+            ${_gsticker}
             ${_rows ? `<div class="grp-rp-list">${_rows}</div>` : ''}
             ${_foot}
             ${(_done && _best && _grabs.length > 1) ? `<div class="grp-rp-best">手气最佳：${_rEsc(_best.name)} ¥${Number(_best.amount || 0).toFixed(2)}</div>` : ''}
@@ -1429,6 +1436,18 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         messageDiv.className = `message message-${msg.sender === 'user' ? 'sent' : 'received'} ${settings.bubbleStyle}`;
     }
     if (msg.missedReceive) messageDiv.classList.add('msg-missed');
+
+    /* 我方未送达：气泡左侧一个红色感叹号 */
+    let warnEl = null;
+    if (msg.sender === 'user' && msg.missedReceive) {
+        warnEl = document.createElement('span');
+        warnEl.className = 'missed-warning';
+        warnEl.title = '对方没收到';
+        warnEl.innerHTML = '<i class="fas fa-circle-exclamation"></i>';
+    }
+    const bubbleRow = document.createElement('div');
+    bubbleRow.className = 'msg-bubble-row';
+    bubbleRow.append(...[warnEl, messageDiv].filter(Boolean));
     messageDiv.innerHTML = messageHTML;
 
     /* 情绪词：贴在这个气泡的右下角，只给他自己的话 */
@@ -1500,9 +1519,9 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
             }
         }
         metaDiv.innerHTML = metaHTML;
-        contentWrapper.append(actionsDiv, messageDiv, metaDiv);
+        contentWrapper.append(...[actionsDiv, bubbleRow, metaDiv].filter(Boolean));
     } else {
-        contentWrapper.append(actionsDiv, messageDiv);
+        contentWrapper.append(...[actionsDiv, bubbleRow].filter(Boolean));
     }
     wrapper.appendChild(contentWrapper);
     fragment.appendChild(wrapper);

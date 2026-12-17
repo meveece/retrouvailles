@@ -160,43 +160,23 @@
         return '';
     }
 
-    /* 红包拆开后附一张表情包：梦角贴纸库优先，空了回退自定义 emoji */
-    function sendSticker(name) {
+    /* 红包拆开后把一张表情包收进红包卡片：贴纸库优先，空了回退自定义 emoji */
+    function applySticker(msg) {
         try {
+            if (!msg || !msg.special) return;
             let pool = [];
             try { if (Array.isArray(stickerLibrary) && stickerLibrary.length) pool = stickerLibrary; } catch (e) { }
-            const sender = name || taName();
             if (pool.length) {
                 const src = pool[Math.floor(Math.random() * pool.length)];
-                addMessage({
-                    id: Date.now() + Math.random(),
-                    sender: sender,
-                    text: '',
-                    image: src,
-                    sticker: true,
-                    type: 'normal',
-                    timestamp: new Date(),
-                    status: 'received',
-                    favorited: false,
-                    note: null
-                });
+                msg.special.stickerSrc = src;
+                msg.special.stickerEmoji = null;
                 return;
             }
             let ep = [];
             try { if (Array.isArray(customEmojis) && customEmojis.length) ep = customEmojis; } catch (e) { }
             if (ep.length) {
-                const em = ep[Math.floor(Math.random() * ep.length)];
-                addMessage({
-                    id: Date.now() + Math.random(),
-                    sender: sender,
-                    text: em,
-                    image: null,
-                    type: 'normal',
-                    timestamp: new Date(),
-                    status: 'received',
-                    favorited: false,
-                    note: null
-                });
+                msg.special.stickerEmoji = ep[Math.floor(Math.random() * ep.length)];
+                msg.special.stickerSrc = null;
             }
         } catch (e) { }
     }
@@ -608,10 +588,8 @@
                 saveBal();
                 sysMsg(`「${taName()}」把 ¥${amt.toFixed(2)} 退了回来`);
             }
+            if (accept && msg) applySticker(msg);
             refreshChat();
-            setTimeout(() => {
-                if (accept) sendSticker(taName());
-            }, 1200 + Math.random() * 1800);
         }, 2400 + Math.random() * 2200);
     }
 
@@ -692,11 +670,8 @@
             saveBal();
             sysMsg(`你把 ¥${amt.toFixed(2)} 退给了「${taName()}」`);
         }
+        if (action === 'accept') applySticker(msg);
         refreshChat();
-
-        setTimeout(() => {
-            if (action === 'accept') sendSticker(taName());
-        }, 1000 + Math.random() * 1500);
     }
 
     document.addEventListener('click', (e) => {

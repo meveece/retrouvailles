@@ -66,28 +66,16 @@
         if (!sp || sp._stickerSent) return;
         if (!(sp.grabs && sp.grabs.length)) return;
         sp._stickerSent = true;
-        const from = sp.from || (members()[0] && members()[0].name) || '他';
-        const fromSid = sp.fromSid || null;
-        const base = {
-            id: Date.now() + Math.random(),
-            sender: from,
-            timestamp: new Date(),
-            status: 'received',
-            favorited: false,
-            note: null,
-            groupSid: fromSid,
-            groupName: from,
-            type: 'normal'
-        };
         const pool = stickerPool();
         if (pool.length) {
             const src = pool[Math.floor(Math.random() * pool.length)];
-            addMessage(Object.assign({}, base, { text: '', image: src, sticker: true }));
+            sp.stickerSrc = src;
+            sp.stickerEmoji = null;
         } else {
             const ep = emojiPool();
             if (ep.length) {
-                const em = ep[Math.floor(Math.random() * ep.length)];
-                addMessage(Object.assign({}, base, { text: em, image: null }));
+                sp.stickerEmoji = ep[Math.floor(Math.random() * ep.length)];
+                sp.stickerSrc = null;
             }
         }
     }

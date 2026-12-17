@@ -2562,6 +2562,9 @@ html[data-theme="dark"] #home-screen.hs-has-bg::after {
 .pay-body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .pay-body b { font-size: 14px; letter-spacing: .4px; }
 .pay-body em { font-size: 10.5px; font-style: normal; opacity: .86; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pay-sticker { margin-top: 6px; display: flex; }
+.pay-sticker img { max-width: 84px; max-height: 84px; border-radius: 10px; object-fit: cover; }
+.pay-sticker span { font-size: 22px; line-height: 1.2; }
 
 .pay-tag {
     font-size: 9px;
