@@ -1218,6 +1218,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
     const groupMember = (msg.sender !== 'user')
         ? ((window.GroupRoles && typeof window.GroupRoles.memberOfMessage === 'function' ? window.GroupRoles.memberOfMessage(msg) : null))
         : null;
+    const inGroup = !!(window.cxIsGroup && window.cxIsGroup());
 
     if (settings.inChatAvatarEnabled) {
         const isSameSenderGroup = groupMember && lastSenderRef.current === 'group_' + (groupMember ? groupMember.name : '');
@@ -1235,6 +1236,10 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
                 const initials = (groupMember.name || '?').charAt(0).toUpperCase();
                 avatarDiv.innerHTML = `<div style="width:100%;height:100%;background:var(--accent-color);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;">${initials}</div>`;
             }
+        } else if (msg.sender !== 'user' && inGroup) {
+            /* 群聊里识别不到具体成员的对方消息：群只是场合、不是人，
+               不借对方默认头像，也不把它当成一个顶着默认头像的人来画 */
+            avatarDiv.classList.add('hidden');
         } else {
             const isUser = msg.sender === 'user';
             const avatarElement = isUser ? DOMElements.me.avatar : DOMElements.partner.avatar;
@@ -1261,7 +1266,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef) {
         nameLabel.textContent = groupMember.name;
         const isSameSenderGroupForName = lastSenderRef.current === 'group_' + groupMember.name;
         if (!isSameSenderGroupForName) contentWrapper.appendChild(nameLabel);
-    } else if (!groupMember && msg.sender !== 'user' && msg.sender !== null && (settings.showPartnerNameInChat || showPartnerNameInChat)) {
+    } else if (!groupMember && !inGroup && msg.sender !== 'user' && msg.sender !== null && (settings.showPartnerNameInChat || showPartnerNameInChat)) {
         const isSameSenderForName = lastSenderRef.current === msg.sender;
         if (!isSameSenderForName) {
             const nameLabel = document.createElement('div');
@@ -1576,13 +1581,14 @@ const addMessage = (message) => {
     if (!(message.timestamp instanceof Date)) message.timestamp = new Date(message.timestamp);
 
     /* 群聊：他说的每句话都落到群里具体的某个人身上，头像、名字、后续语气都跟着这个人 */
-    if (message && message.sender && message.sender !== 'user' && message.sender !== 'system'
+    if (message && message.sender !== 'user' && message.sender !== 'system'
         && (!message.type || message.type === 'normal')
+        && !(message.special && message.special.kind)
         && !message.groupSid && !message.groupName
         && window.GroupRoles && typeof window.GroupRoles.on === 'function' && window.GroupRoles.on()) {
         try {
             const sp = window.GroupRoles.pickSpeaker();
-            if (sp) { message.sender = sp.name; message.groupSid = sp.sid || null; message.groupName = sp.name; }
+            if (sp) { message.sender = sp.name || message.sender; message.groupSid = sp.sid || null; message.groupName = sp.name; }
         } catch (e) { }
     }
 

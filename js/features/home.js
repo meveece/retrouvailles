@@ -35,9 +35,10 @@
         { key: 'typewriter', icon: 'fa-keyboard', label: '打字机', action: () => openTypewriter() },
         { key: 'word', icon: 'fa-book-open', label: '单词', action: () => openWord() },
         { key: 'fish', icon: 'fa-mug-hot', label: '摸鱼', action: () => personGate('fish', () => openHisApp('fish')) },
-        { key: 'prob', icon: 'fa-sliders', label: '概率', action: () => personGate('prob', () => openHisApp('prob')) },
+        { key: 'prob', icon: 'fa-sliders', label: '概率', action: () => openHisApp('prob') },
         { key: 'timegap', icon: 'fa-clock', label: '时差', action: () => openTimeGap() },
-        { key: 'weather', icon: 'fa-cloud-sun', label: '他的天气', action: () => personGate('weather', () => openWeather()) }
+        { key: 'weather', icon: 'fa-cloud-sun', label: '他的天气', action: () => personGate('weather', () => openWeather()) },
+        { key: 'backup', icon: 'fa-cloud-arrow-down', label: '导出数据', action: () => openBackupAll() }
     ];
 
     /* 群里没有「他」：先选一个人，农场 / 他的手机 / 档案都算在这个人身上 */
@@ -1021,6 +1022,23 @@
             window.HomeTools[name]();
         } else {
             showNotification('这个小工具还没加载好', 'warning', 2200);
+        }
+    }
+
+    /* 一键导出全局全部数据（聊天记录 / 设置 / 字卡 / 纪念日 / 主题 / 表情 / 运势等，IDB + localStorage 全量打包） */
+    async function openBackupAll() {
+        if (window.ChatBackup && typeof window.ChatBackup.exportBackupToFile === 'function') {
+            try {
+                await window.ChatBackup.exportBackupToFile({
+                    inclMsgs: true, inclSet: true, inclCustom: true, inclAnn: true,
+                    inclThemes: true, inclDg: true, inclStickers: true
+                });
+            } catch (e) {
+                console.error('[home] 导出失败', e);
+                showNotification('导出失败，请重试', 'error');
+            }
+        } else {
+            showNotification('备份模块还没加载好', 'warning', 2200);
         }
     }
 

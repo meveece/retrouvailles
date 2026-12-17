@@ -160,6 +160,47 @@
         return '';
     }
 
+    /* 红包拆开后附一张表情包：梦角贴纸库优先，空了回退自定义 emoji */
+    function sendSticker(name) {
+        try {
+            let pool = [];
+            try { if (Array.isArray(stickerLibrary) && stickerLibrary.length) pool = stickerLibrary; } catch (e) { }
+            const sender = name || taName();
+            if (pool.length) {
+                const src = pool[Math.floor(Math.random() * pool.length)];
+                addMessage({
+                    id: Date.now() + Math.random(),
+                    sender: sender,
+                    text: '',
+                    image: src,
+                    sticker: true,
+                    type: 'normal',
+                    timestamp: new Date(),
+                    status: 'received',
+                    favorited: false,
+                    note: null
+                });
+                return;
+            }
+            let ep = [];
+            try { if (Array.isArray(customEmojis) && customEmojis.length) ep = customEmojis; } catch (e) { }
+            if (ep.length) {
+                const em = ep[Math.floor(Math.random() * ep.length)];
+                addMessage({
+                    id: Date.now() + Math.random(),
+                    sender: sender,
+                    text: em,
+                    image: null,
+                    type: 'normal',
+                    timestamp: new Date(),
+                    status: 'received',
+                    favorited: false,
+                    note: null
+                });
+            }
+        } catch (e) { }
+    }
+
     /* ---------- 面板 ---------- */
     function build() {
         if (sheet) return sheet;
@@ -569,8 +610,7 @@
             }
             refreshChat();
             setTimeout(() => {
-                const line = cardLine(40);
-                taSays(line);
+                if (accept) sendSticker(taName());
             }, 1200 + Math.random() * 1800);
         }, 2400 + Math.random() * 2200);
     }
@@ -655,10 +695,7 @@
         refreshChat();
 
         setTimeout(() => {
-            const line = action === 'accept'
-                ? (cardLine(40))
-                : (cardLine(40));
-            taSays(line);
+            if (action === 'accept') sendSticker(taName());
         }, 1000 + Math.random() * 1500);
     }
 
