@@ -1595,6 +1595,36 @@ function renderMessages(preserveScroll = false) {
     }
 }
 
+/* 对方发出的单句字卡：进消息流时记一次使用次数。
+   只在文本能精确匹配字卡库（主字卡 + 分组）时才记，匹配不上不写脏键。
+   群聊各成员的字卡由各自会话库记，这里不混记。 */
+function _maybeCountCard(message) {
+    try {
+        if (!message) return;
+        if (message.sender === 'user' || message.sender === 'system') return;
+        if (message.image || message.sticker) return;
+        if (message.hint || message.recalled) return;
+        if (message.special && message.special.kind) return;
+        if (message.groupSid || message.groupName) return;
+        if (message.type && message.type !== 'normal') return;
+        var raw = String(message.text || '').trim();
+        if (!raw) return;
+        var pool = (window.CardPool && typeof window.CardPool.all === 'function') ? window.CardPool.all() : [];
+        if (!pool.length) return;
+        var stripWrap = function (s) {
+            return String(s).replace(/^[\s\p{Emoji}★☆♡♥~～…·]+|[\s\p{Emoji}★☆♡♥~～…·]+$/g, '').trim();
+        };
+        var candidates = [raw, stripWrap(raw)];
+        for (var i = 0; i < pool.length; i++) {
+            var k = String(pool[i] || '').trim();
+            if (k && candidates.indexOf(k) >= 0) {
+                if (window.CardUse && typeof window.CardUse.add === 'function') window.CardUse.add(k);
+                return;
+            }
+        }
+    } catch (e) { }
+}
+
 const addMessage = (message) => {
     if (window.TalkGate && typeof window.TalkGate.shouldDrop === 'function' && window.TalkGate.shouldDrop(message)) return;
     if (!(message.timestamp instanceof Date)) message.timestamp = new Date(message.timestamp);
@@ -1658,6 +1688,7 @@ const addMessage = (message) => {
     const wasEmpty = messages.length === 0;
 
     const prevMsg = messages.length > 0 ? messages[messages.length - 1] : null;
+    _maybeCountCard(message);
     messages.push(message);
     
     if (wasEmpty) {
@@ -2241,10 +2272,7 @@ if (Math.random() < (typeof window.prob === 'function' ? window.prob('chatPoke',
                             break;
                         }
                     }
-                    /* 这句是从字卡库里抽出来的，记一次使用次数（回复库右下角的角标靠它） */
-                    if (replyText && window.CardUse && typeof window.CardUse.add === 'function') {
-                        try { window.CardUse.add(replyText); } catch (_cu) { }
-                    }
+                    /* 字卡使用次数由 addMessage 统一兜底记，这里不再重复 */
                     if (!replyText && i === replyCount - 1) {
                         hideTyping();
                         return;

@@ -68,7 +68,11 @@
                 const pool = (window.CardPool && typeof window.CardPool.all === 'function')
                     ? window.CardPool.all()
                     : customReplies.filter(x => typeof x === 'string' && x.trim());
-                if (pool.length) return pool[Math.floor(Math.random() * pool.length)].trim().slice(0, cap);
+                if (pool.length) {
+                    const pick = pool[Math.floor(Math.random() * pool.length)];
+                    try { if (window.CardUse && typeof window.CardUse.add === 'function') window.CardUse.add(pick); } catch (e) { }
+                    return pick.trim().slice(0, cap);
+                }
             }
         } catch (e) { }
         return null;

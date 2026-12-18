@@ -267,6 +267,7 @@ function checkPartnerDailyMood() {
                 const shuffled = [...sourcePool].sort(() => Math.random() - 0.5);
                 for (let i = 0; i < Math.min(count, shuffled.length); i++) {
                     chosen.push(shuffled[i]);
+                    try { if (window.CardUse && typeof window.CardUse.add === 'function') window.CardUse.add(shuffled[i]); } catch (e) { }
                 }
                 moodData[dateStr].partnerNote = chosen.join('　');
             }

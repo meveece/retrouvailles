@@ -90,6 +90,7 @@
             let idx = Math.floor(Math.random() * src.length);
             if (src.length > 2 && idx === lastIdx) idx = (idx + 1) % src.length;
             lastIdx = idx;
+            try { if (window.CardUse && typeof window.CardUse.add === 'function') window.CardUse.add(src[idx]); } catch (e) { }
             const tail = ['。', '。', '。', '！', '…'][Math.floor(Math.random() * 5)];
             sentences.push(trimEnd(src[idx]) + tail);
         }

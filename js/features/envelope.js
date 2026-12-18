@@ -234,6 +234,7 @@ async function generateEnvelopeReplyText(sid) {
     let replyContent = "";
     for (let i = 0; i < sentenceCount; i++) {
         const randomSentence = sourcePool[Math.floor(Math.random() * sourcePool.length)];
+        try { if (window.CardUse && typeof window.CardUse.add === 'function') window.CardUse.add(randomSentence); } catch (e) { }
         const punctuation = Math.random() < 0.2 ? "！" : (Math.random() < 0.2 ? "..." : "。");
         replyContent += randomSentence + punctuation;
     }

@@ -149,6 +149,8 @@
                     var picked = pool[Math.floor(Math.random() * pool.length)];
                     var text = textOf(picked);
                     if (!text) continue;
+                    /* 后台补发的字卡同样记一次使用次数 */
+                    try { if (window.CardUse && typeof window.CardUse.add === 'function') window.CardUse.add(text); } catch (e) { }
                     msgs.push({
                         id: now + '_' + k + '_' + Math.random().toString(36).slice(2, 6),
                         sender: name,

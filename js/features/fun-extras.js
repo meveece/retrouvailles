@@ -59,6 +59,7 @@
             if (used.has(i)) continue;
             used.add(i);
             picked.push(uniq[i]);
+            try { if (window.CardUse && typeof window.CardUse.add === 'function') window.CardUse.add(uniq[i]); } catch (e) { }
         }
 
         // 首句不加标点，末句补个收尾，读起来像一句完整的话

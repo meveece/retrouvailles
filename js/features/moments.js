@@ -431,6 +431,13 @@
                 ? `<div class="mm-item-imgs">${m.images.map(src => `<img src="${esc(src)}" alt="">`).join('')}</div>`
                 : '';
             const comments = Array.isArray(m.comments) ? m.comments : [];
+            /* 仅自己可见的动态不开放留言，别人也不能评价 */
+            const locked = m.vis === 'self';
+            const commentBar = locked
+                ? `<div class="mm-comment-bar"><span class="mm-comment-locked">仅自己可见 · 不可留言</span></div>`
+                : `<div class="mm-comment-bar">
+                        <button class="mm-comment-add" data-comment="${esc(m.id)}"><i class="fas fa-comment-dots"></i> 留言</button>
+                    </div>`;
             const commentHtml = `
                 <div class="mm-comments">
                     ${comments.map(c => {
@@ -440,9 +447,7 @@
                             <b>${esc(authorName(c))}</b>${c.replyTo ? `<i class="mm-re">回复 ${esc(c.replyTo)}：</i>` : ''}<span class="mm-c-text">${esc(c.text)}</span>
                         </div>`;
                     }).join('')}
-                    <div class="mm-comment-bar">
-                        <button class="mm-comment-add" data-comment="${esc(m.id)}"><i class="fas fa-comment-dots"></i> 留言</button>
-                    </div>
+                    ${commentBar}
                 </div>`;
             return `
             <div class="mm-item" data-id="${esc(m.id)}">
@@ -644,8 +649,8 @@
         await persist();
         showNotification('已发布', 'success', 1600);
 
-        // 我发的动态，TA 有概率过一会儿来留言
-        if (item.author === 'me') schedulePartnerReply(item.id);
+        // 我发的动态，TA 有概率过一会儿来留言；仅自己可见的不召唤
+        if (item.author === 'me' && item.vis !== 'self') schedulePartnerReply(item.id);
     }
 
     /* ---------- 梦角自己的动静 ---------- */
@@ -736,6 +741,8 @@
         await load();
         const item = moments.find(m => m.id === momentId);
         if (!item) return false;
+        /* 仅自己可见的动态，别人不留言 */
+        if (item.vis === 'self') return false;
         if (!Array.isArray(item.comments)) item.comments = [];
 
         const last = lastComment(item);
@@ -802,9 +809,71 @@
 
     /* 轮次在我这儿才算有话可说：我发的帖还没人说话，或最后一句是我说的 */
     function needsReply(m) {
+        if (m.vis === 'self') return false;
         const last = lastComment(m);
         if (!last) return m.author === 'me';
         return last.author === 'me';
+    }
+
+    function notifyVisChange(name, to) {
+        try {
+            if (to === 'public') showNotification(`「${name}」把你这条朋友圈改成了公开可见`, 'success', 3000);
+            else showNotification(`「${name}」把这条朋友圈改成了仅他可见`, 'success', 3000);
+        } catch (e) { }
+    }
+
+    /* 梦角调整我发的动态可见范围：
+       1. 仅自己可见 → 有概率改成公开，或改成仅他可见；
+       2. 仅某梦角可见 → 其他梦角有概率改成仅自己可见。
+       改完即解锁留言。 */
+    async function taAdjustVis(pool) {
+        await load();
+        const chance = typeof window.prob === 'function' ? window.prob('momentsAdjustVis', 0.12) : 0.12;
+        if (Math.random() >= chance) return;
+
+        const selfCand = moments.filter(m => m.author === 'me' && m.vis === 'self');
+        const onlyCand = moments.filter(m => m.author === 'me' && m.vis === 'only' && m.visTo && m.visTo.sid);
+        if (!selfCand.length && !onlyCand.length) return;
+
+        let target = null;
+        let mode = '';
+        if (selfCand.length && (!onlyCand.length || Math.random() < 0.6)) {
+            target = selfCand[Math.floor(Math.random() * selfCand.length)];
+            mode = 'self';
+        } else if (onlyCand.length) {
+            target = onlyCand[Math.floor(Math.random() * onlyCand.length)];
+            mode = 'only';
+        }
+        if (!target) return;
+
+        if (mode === 'self') {
+            let c = otherChar(pool, []) || charOf(target);
+            if (!c) return;
+            if (!c.id) { try { c.id = CxShared.sid(); } catch (e) { } }
+            if (!c.id) return;
+            const goPublic = Math.random() < 0.5;
+            if (goPublic) {
+                target.vis = 'public';
+                target.visTo = null;
+                notifyVisChange(c.name || '', 'public');
+            } else {
+                target.vis = 'only';
+                target.visTo = { sid: c.id, name: c.name || '' };
+                notifyVisChange(c.name || '', 'only');
+            }
+        } else {
+            const curSid = target.visTo.sid;
+            const others = (pool || []).filter(p => p && p.id && p.id !== curSid);
+            if (!others.length) return;
+            const c = others[Math.floor(Math.random() * others.length)];
+            target.visTo = { sid: c.id, name: c.name || '' };
+            notifyVisChange(c.name || '', 'only');
+        }
+
+        await persist();
+        repaintIfOpen();
+        /* 解锁后若轮次在我这儿，安排一次留言 */
+        if (needsReply(target)) schedulePartnerReply(target.id);
     }
 
     async function aiTick() {
@@ -831,6 +900,8 @@
             const c = speakers[Math.floor(Math.random() * speakers.length)];
             taComment(pick.id, c).catch(() => { });
         }
+        // 三、梦角有概率调整我动态的可见范围（仅自己 → 公开/仅他；仅某梦角 → 换别的梦角）
+        taAdjustVis(pool).catch(() => { });
     }
 
     function startAi() {
@@ -895,6 +966,7 @@
         refresh: () => { paintCover(); renderList(); },
         taPost,
         taComment,
+        taAdjustVis,
         startAi
     };
 })();

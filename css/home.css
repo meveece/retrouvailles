@@ -763,6 +763,13 @@
     flex-wrap: wrap;
 }
 
+.mm-comment-locked {
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    opacity: .55;
+    letter-spacing: .3px;
+}
+
 .mm-comment-ta { color: var(--accent-color); opacity: .7; }
 .mm-comment-ta i { font-size: 9px; }
 

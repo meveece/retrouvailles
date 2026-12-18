@@ -94,7 +94,9 @@
         } catch (e) { }
         try {
             if (Array.isArray(customReplies) && customReplies.length) {
-                return String(customReplies[Math.floor(Math.random() * customReplies.length)] || '');
+                const pick = String(customReplies[Math.floor(Math.random() * customReplies.length)] || '');
+                try { if (window.CardUse && typeof window.CardUse.add === 'function') window.CardUse.add(pick); } catch (e) { }
+                return pick;
             }
         } catch (e) { }
         return '';
