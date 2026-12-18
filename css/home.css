@@ -1052,6 +1052,45 @@
     border-color: rgba(var(--accent-color-rgb), 0.45);
 }
 
+.mm-vis-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.mm-vis-select,
+.mm-vis-to {
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--secondary-bg);
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    max-width: 58%;
+}
+
+.mm-vis-to { flex: 1 1 auto; max-width: 55%; }
+
+.mm-vis-tag {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 7px;
+    padding: 1px 7px;
+    border-radius: 7px;
+    font-size: 9.5px;
+    letter-spacing: .3px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.mm-vis-tag.is-public { color: var(--text-secondary); opacity: .7; background: rgba(127, 127, 127, .12); }
+.mm-vis-tag.is-only { color: rgba(var(--accent-color-rgb), .95); background: rgba(var(--accent-color-rgb), .12); }
+.mm-vis-tag.is-self { color: var(--text-secondary); background: rgba(127, 127, 127, .16); }
+
 .mm-tools {
     display: flex;
     align-items: center;
@@ -10683,6 +10722,23 @@ html[data-theme="dark"] #moments-sheet .mm-id-btn.active {
 
 #moments-sheet .mm-item-avatar {
     background: #ededed;
+}
+
+/* 朋友圈图片：收小一点，单张不铺满整行 */
+#moments-sheet .mm-item-imgs {
+    justify-content: start;
+    max-width: 258px;
+}
+
+#moments-sheet .mm-item-imgs img {
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+#moments-sheet .mm-item-imgs:has(img:only-child) {
+    grid-template-columns: 1fr;
+    max-width: 148px;
 }
 
 #moments-sheet .mm-comments {
